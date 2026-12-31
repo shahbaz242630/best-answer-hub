@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -26,11 +26,11 @@ const faqs = [
   },
   {
     q: 'What sizes does the Best Answer Hub Favicon Generator produce?',
-    a: 'The Best Answer Hub Favicon Generator produces eight standard sizes: 16×16, 32×32, 48×48, 64×64, 128×128, 192×192, 256×256, and 512×512 pixels. The 16×16 size is used in browser tabs and old Internet Explorer versions. The 32×32 size is the modern standard for browser tabs. The 180×180 size is used for Apple touch icons on iOS devices. The 192×192 and 512×512 sizes are recommended for Progressive Web App manifests.',
+    a: 'The Best Answer Hub Favicon Generator produces nine standard sizes: 16×16, 32×32, 48×48, 64×64, 128×128, 180×180, 192×192, 256×256, and 512×512 pixels. The 16×16 size is used in browser tabs and old Internet Explorer versions. The 32×32 size is the modern standard for browser tabs. The 180×180 size is used for Apple touch icons on iOS devices. The 192×192 and 512×512 sizes are recommended for Progressive Web App manifests.',
   },
   {
     q: 'What is the difference between ICO, PNG, and SVG favicons?',
-    a: '<code>.ico</code> is the legacy format that contains multiple resolutions in one file. It works in all browsers including old versions of Internet Explorer. PNG favicons offer better transparency and smaller file sizes for modern browsers. SVG favicons are infinitely scalable, usually under 1 KB, and look sharp at any resolution. Chrome 80+, Firefox 41+, and Safari 17+ all support SVG favicons. For maximum compatibility, provide an ICO fallback and an SVG primary.',
+    a: '<code>.ico</code> is the legacy format that contains multiple resolutions in one file. It works in all browsers including old versions of Internet Explorer. PNG favicons offer better transparency and smaller file sizes for modern browsers. SVG favicons are infinitely scalable, usually under 1 KB, and look sharp at any resolution. Chrome 80+, Firefox 41+, and Safari 26+ all support SVG favicons. For maximum compatibility, provide an ICO fallback and an SVG primary.',
   },
   {
     q: 'Can I generate a favicon from text or emoji?',
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'Why won\'t my new favicon show up after I changed it, and how do I fix favicon caching?',
-    a: 'Browsers cache favicons much more aggressively than regular web assets, so a new favicon can take hours to appear even after you have replaced the file on your server. The fastest fix is a hard refresh: Ctrl+Shift+R on Windows or Cmd+Shift+R on Mac. If that does not work, append a cache-busting version parameter to your favicon link tag, for example, <code>&lt;link rel="icon" href="/favicon.ico?v=2"&gt;</code>. Renaming the file entirely (from favicon.ico to favicon-v2.ico) also forces every browser to treat it as a new asset. Note that bookmarks maintain their own separate favicon cache and may take longer to update regardless of what you do on the server side. In Chrome, the URL <code>chrome://favicon-internals</code> shows the current favicon cache for debugging.',
+    a: 'Browsers cache favicons much more aggressively than regular web assets, so a new favicon can take hours to appear even after you have replaced the file on your server. The fastest fix is a hard refresh: Ctrl+Shift+R on Windows or Cmd+Shift+R on Mac. If that does not work, append a cache-busting version parameter to your favicon link tag, for example, <code>&lt;link rel="icon" href="/favicon.ico?v=2"&gt;</code>. Renaming the file entirely (from favicon.ico to favicon-v2.ico) also forces every browser to treat it as a new asset. Note that bookmarks maintain their own separate favicon cache and may take longer to update regardless of what you do on the server side.',
   },
 ];
 
@@ -363,7 +363,7 @@ const seo = {
       let position = 'mc';
       let textSettings = { text: 'A', font: 'Arial, sans-serif', bg: '#6366f1', color: '#ffffff', shape: 'square' };
       let emojiSettings = { emoji: '🔥', bg: '#ffffff', transparent: false };
-      const sizes = [16, 32, 48, 64, 128, 192, 256, 512];
+      const sizes = [16, 32, 48, 64, 128, 180, 192, 256, 512];
       const previewSizes = [16, 32, 180];
 
       // --- Elements ---
@@ -588,10 +588,11 @@ const seo = {
         srcY = cy + py * maxOffsetY * 2 - srcH / 2;
 
         // Clamp
-        srcX = Math.max(0, Math.min(srcX, img.width - srcW));
-        srcY = Math.max(0, Math.min(srcY, img.height - srcH));
-        srcW = Math.min(srcW, img.width - srcX);
-        srcH = Math.min(srcH, img.height - srcY);
+        // when zoomed out past an edge, center the image and leave the rest transparent
+        srcX = srcW > img.width ? (img.width - srcW) / 2 : Math.max(0, Math.min(srcX, img.width - srcW));
+        srcY = srcH > img.height ? (img.height - srcH) / 2 : Math.max(0, Math.min(srcY, img.height - srcH));
+
+
 
         ctx.drawImage(img, srcX, srcY, srcW, srcH, 0, 0, size, size);
       }
@@ -660,7 +661,7 @@ const seo = {
         const name = escapeHtml(imageFileName);
         const lines = [];
         lines.push('<!-- Primary favicon -->');
-        lines.push('<link rel="icon" type="image/svg+xml" href="/' + name + '.svg">');
+        if (mode !== 'image') lines.push('<link rel="icon" type="image/svg+xml" href="/' + name + '.svg">');
         lines.push('<link rel="icon" type="image/png" sizes="32x32" href="/' + name + '-32x32.png">');
         lines.push('<link rel="icon" type="image/png" sizes="16x16" href="/' + name + '-16x16.png">');
         lines.push('<link rel="shortcut icon" href="/' + name + '.ico">');
@@ -787,11 +788,11 @@ const seo = {
           } else {
             shapeEl = '<rect width="32" height="32" fill="' + bg + '"/>';
           }
-          svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' + shapeEl + '<text x="16" y="18" font-family="' + font.replace(/"/g, "'") + '" font-size="' + (text.length > 1 ? '14' : '18') + '" font-weight="bold" fill="' + color + '" text-anchor="middle">' + escapeHtml(text) + '</text></svg>';
+          svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' + shapeEl + '<text x="16" y="16.6" dominant-baseline="central" font-family="' + font.replace(/"/g, "'") + '" font-size="' + (text.length > 1 ? '14' : '18') + '" font-weight="bold" fill="' + color + '" text-anchor="middle">' + escapeHtml(text) + '</text></svg>';
         } else if (mode === 'emoji') {
           const { emoji, bg, transparent } = emojiSettings;
           const bgEl = transparent ? '' : '<rect width="32" height="32" fill="' + bg + '"/>';
-          svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' + bgEl + '<text x="16" y="18" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji" font-size="20" text-anchor="middle">' + escapeHtml(emoji) + '</text></svg>';
+          svg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">' + bgEl + '<text x="16" y="16.6" dominant-baseline="central" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji" font-size="20" text-anchor="middle">' + escapeHtml(emoji) + '</text></svg>';
         } else {
           alert('SVG download is available for Text and Emoji modes. For images, use the PNG ZIP download.');
           return;

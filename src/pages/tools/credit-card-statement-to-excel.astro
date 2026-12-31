@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-07-12T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -14,7 +14,7 @@ const faqs = [
   },
   {
     q: 'Does this tool upload my credit card statement to a server?',
-    a: 'No. Every step runs locally in your browser, so the PDF never leaves your device, is never stored, and is never seen by anyone else. You can confirm this yourself: open your browser\'s Network tab while converting and no file data is sent, and the converter keeps working after you disconnect from the internet. That makes it suitable for the most sensitive financial documents.',
+    a: 'No. Every step runs locally in your browser, so the PDF never leaves your device, is never stored, and is never seen by anyone else. You can confirm this yourself: open your browser\'s Network tab while converting and no file data is sent, and after your first file the converter keeps working with the internet disconnected. That makes it suitable for the most sensitive financial documents.',
   },
   {
     q: 'How do I convert a credit card statement PDF to Excel?',
@@ -366,6 +366,7 @@ const CC_CLOSING_RES = [
   { re: /(?<!\/)(?:statement )?closing date:?\s+(\d{1,2})\/\d{1,2}\/(\d{2,4})/i, kind: 'mdy' },
   { re: /statement date:?\s+\d{1,2}\s+([A-Za-z]{3,9})\.?\s+(\d{4})/i, kind: 'dmy-name' },
   { re: /\bfrom\s+\d{1,2}\s+[A-Za-z]{3,9}\.?\s*\d{2,4}\s+to\s+\d{1,2}\s+([A-Za-z]{3,9})\.?\s*(\d{2,4})/i, kind: 'dmy-name' },
+  { re: /(?:\b(?:through|thru|to|closing date):?|\d{4}\s*[-–])\s*([A-Za-z]{3,9})\.?\s+\d{1,2},?\s+(\d{4})/i, kind: 'dmy-name' },
 ];
 // Page furniture / statement-chrome lines that must never join a transaction.
 const CC_NOISE_RE = /^(credit card statement|together we thrive|details of your transactions|transaction date\b|page \d+|to view your|opening balance|closing balance)/i;
@@ -418,6 +419,11 @@ function ccApplyYear(dateStr, closing) {
     const mo = parseInt(m[1], 10);
     const yr = mo > closing.month ? closing.year - 1 : closing.year;
     return dateStr + '/' + yr;
+  }
+  m = dateStr.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})$/);
+  if (m) {
+    const mo = CC_MONTHS[m[1].slice(0, 3).toLowerCase()];
+    return mo ? dateStr + ', ' + (mo > closing.month ? closing.year - 1 : closing.year) : dateStr;
   }
   m = dateStr.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?$/);
   if (m) {
@@ -683,7 +689,7 @@ function parseCardStatement(lines) {
         settingsArea?.classList.remove('hidden');
         progressArea?.classList.add('hidden');
       } catch (e: any) {
-        showError(e?.message || 'A PDF could not be opened. It may be corrupt or password-protected — remove the password in your PDF viewer first, then try the unlocked copy.');
+        showError(e?.name === 'PasswordException' ? 'This PDF is password-protected. Open it in your PDF viewer with the password, print or save it as an unlocked copy, then try that copy.' : e?.message || 'A PDF could not be opened. It may be corrupt or password-protected — remove the password in your PDF viewer first, then try the unlocked copy.');
       }
     }
 
@@ -727,6 +733,26 @@ function parseCardStatement(lines) {
       }
     }
 
+    // Rebuild positioned text items from OCR word boxes. Tesseract's plain text joins
+    // columns with single spaces, so the column layout only survives in the boxes.
+    function ocrItems(data: any, scale: number): any[] {
+      const items: any[] = [];
+      (data.lines || []).forEach((ln: any) => {
+        const h = ln.bbox.y1 - ln.bbox.y0;
+        const base = ln.baseline ? (ln.baseline.y0 + ln.baseline.y1) / 2 : ln.bbox.y1;
+        let cur: any = null;
+        const flush = () => { if (cur) items.push({ str: cur.str, transform: [1, 0, 0, 1, cur.x0 / scale, -base / scale], width: (cur.x1 - cur.x0) / scale }); };
+        (ln.words || []).forEach((w: any) => {
+          const t = String(w.text || '').trim();
+          if (!t) return;
+          if (cur && w.bbox.x0 - cur.x1 < h * 0.7) { cur.str += ' ' + t; cur.x1 = w.bbox.x1; }
+          else { flush(); cur = { str: t, x0: w.bbox.x0, x1: w.bbox.x1 }; }
+        });
+        flush();
+      });
+      return items;
+    }
+
     async function runOcr() {
       if (docs.length !== 1) return;
       scannedNotice?.classList.add('hidden');
@@ -758,13 +784,14 @@ function parseCardStatement(lines) {
           const ctx = canvas.getContext('2d');
           await page.render({ canvasContext: ctx, viewport }).promise;
           const { data } = await worker.recognize(canvas);
+          allLines.push(...groupLines(ocrItems(data, 2.5)));
           (data.text || '').split(/\r?\n/).forEach((ln: string) => {
             const t = ln.trim();
             if (!t) return;
             // rebuild a token line: split on runs of 2+ spaces so the parse core
             // sees the same { s, x } shape as the PDF text path
             const toks = t.split(/\s{2,}|\t/).filter(Boolean).map((s, idx) => ({ s: s.trim(), x: idx * 100 }));
-            if (toks.length) allLines.push(toks);
+            if (toks.length && !(data.lines || []).length) allLines.push(toks); // only when word boxes are missing
           });
           canvas.width = 0; canvas.height = 0;
         }
@@ -877,7 +904,9 @@ function parseCardStatement(lines) {
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
         triggerDownload(blob, base + '.csv');
       } else {
-        const ws = xlsxLib.utils.aoa_to_sheet(aoa);
+        const isNum = (c: any) => /^-?[\d,]*\.?\d+$/.test(String(c));
+        const ws = xlsxLib.utils.aoa_to_sheet(aoa.map((r: any[], i) => i === 0 ? r : r.map((c, j) => j >= header.length - 2 && isNum(c) ? Number(String(c).replace(/,/g, '')) : c)));
+        Object.keys(ws).forEach((k) => { if (ws[k] && ws[k].t === 'n') ws[k].z = '#,##0.00'; });
         const widths = [];
         if (multi) widths.push({ wch: 24 });
         widths.push({ wch: 12 });

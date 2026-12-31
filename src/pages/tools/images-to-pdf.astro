@@ -5,16 +5,16 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
     q: 'What is the Best Answer Hub Images to PDF Converter?',
-    a: 'The Best Answer Hub Images to PDF Converter is a free browser-based tool that turns JPG, PNG, and WebP images into a single PDF document. You drag and drop your images, reorder them by dragging, choose page size, orientation, margins, and image fit, then click Create PDF. The tool uses the pdf-lib library to embed every image into a new PDF at full resolution. Everything runs locally in your browser. No files are uploaded to any server. Updated May 2026.',
+    a: 'The Best Answer Hub Images to PDF Converter is a free browser-based tool that turns JPG, PNG, and WebP images into a single PDF document. You drag and drop your images, reorder them by dragging, choose page size, orientation, margins, and image fit, then click Create PDF. The tool uses the pdf-lib library to embed every image into a new PDF at full resolution. Everything runs locally in your browser. No files are uploaded to any server.',
   },
   {
     q: 'Is the tool free and safe to use for sensitive images like IDs and receipts?',
-    a: 'Yes. The Best Answer Hub Images to PDF Converter is completely free with no signup required and no watermarks on output. The privacy model is stronger than most tools: all processing runs locally inside your browser: images are never uploaded to any server, stored in a database, or seen by anyone else. Disconnect from the internet after loading the page and the converter still works. This makes it safe for sensitive documents such as passport scans, ID cards, medical records, receipts, and confidential design files.',
+    a: 'Yes. The Best Answer Hub Images to PDF Converter is completely free with no signup required and no watermarks on output. The privacy model is stronger than most tools: all processing runs locally inside your browser: images are never uploaded to any server, stored in a database, or seen by anyone else. Convert one image first so the PDF library loads, then disconnect from the internet: the converter still works. This makes it safe for sensitive documents such as passport scans, ID cards, medical records, receipts, and confidential design files.',
   },
   {
     q: 'How do I convert images to PDF with this tool?',
@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: 'What page size and image fit options are available?',
-    a: 'Page size: <strong>A4</strong> (international standard), <strong>Letter</strong> (US standard), or <strong>Original</strong> (page dimensions auto-match the largest image). Orientation: Portrait or Landscape. Margins: None, Small, Medium, or Large. Image fit: <strong>Fit to page</strong> scales the image as large as possible while preserving proportions; <strong>Original size</strong> places the image at 1:1 pixel size; <strong>Stretch to fill</strong> expands the image to cover the full page area. Combine these settings to control whether images have white borders or fill the page edge to edge.',
+    a: 'Page size: <strong>A4</strong> (international standard), <strong>Letter</strong> (US standard), or <strong>Original</strong> (each page matches its own image, so the orientation setting does not apply). Orientation: Portrait or Landscape. Margins: None, Small, Medium, or Large. Image fit: <strong>Fit to page</strong> scales the image as large as possible while preserving proportions; <strong>Original size</strong> places the image at 1:1 pixel size; <strong>Stretch to fill</strong> expands the image to cover the full page area. Combine these settings to control whether images have white borders or fill the page edge to edge.',
   },
   {
     q: 'Does converting images to PDF reduce quality?',
@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'My photo comes out sideways in the PDF, how do I fix the orientation?',
-    a: 'Sideways photos in PDF are usually caused by EXIF orientation metadata embedded by a phone camera. The image is stored rotated at the pixel level, but the phone gallery reads the EXIF tag and displays it upright. When embedded into a PDF, the EXIF tag is ignored and the raw rotated pixel data is used instead. The fix: after converting, open the PDF in the Best Answer Hub PDF Rotator and rotate the affected pages 90° clockwise or anticlockwise. Alternatively, open the original photos in your phone\'s built-in editor, apply the rotation, and save before converting. This bakes the correction into the pixel data.',
+    a: 'Phone cameras often store a photo rotated and add an EXIF orientation tag that tells apps how to display it. The Best Answer Hub Images to PDF Converter reads that tag on JPEG photos and turns them upright automatically. If a page is still sideways, the photo has no orientation tag. The fix: after converting, open the PDF in the Best Answer Hub PDF Rotator and rotate the affected pages 90° clockwise or anticlockwise. Alternatively, open the original photos in your phone\'s built-in editor, apply the rotation, and save before converting. This bakes the correction into the pixel data.',
   },
   {
     q: 'How do I make images fill the whole page without white borders?',
@@ -58,7 +58,7 @@ const faqs = [
   },
   {
     q: 'Is there a file size or image count limit?',
-    a: 'No hard limits are enforced. The Best Answer Hub Images to PDF Converter accepts images of any file size and processes any number of images in a single session. Performance depends on the device. Most users can comfortably convert 20–50 images at once on a modern desktop browser. For very large batches, processing in smaller groups of 50–100 is faster and more reliable. There are no signup walls, paywalls, or daily usage caps.',
+    a: 'The Best Answer Hub Images to PDF Converter accepts up to 100 images per PDF, with no practical limit on file size. Performance depends on the device. Most users can comfortably convert 20–50 images at once on a modern desktop browser. For very large batches, processing in smaller groups of 50–100 is faster and more reliable. There are no signup walls, paywalls, or daily usage caps.',
   },
   {
     q: 'How does this compare to Smallpdf and iLovePDF image converters?',
@@ -289,7 +289,7 @@ const seo = {
           <span class="text-xs font-semibold uppercase tracking-wider text-bae-primary">Sensitive Documents</span>
           <h3 class="text-base font-semibold text-bae-ink mt-2 mb-1">Passports, IDs, and medical scans</h3>
           <p class="text-xs font-medium text-bae-primary mb-3">100% private, files never leave your device</p>
-          <p class="text-sm text-bae-muted">Convert scans of identity documents and confidential records into PDF without uploading anything to a server. Disconnect from the internet after page load. The tool still works.</p>
+          <p class="text-sm text-bae-muted">Convert scans of identity documents and confidential records into PDF without uploading anything to a server. After a first conversion, the tool also works offline.</p>
         </div>
       </div>
     </div>
@@ -627,6 +627,23 @@ const seo = {
         return Uint8Array.from(atob(base64), c => c.charCodeAt(0));
       }
 
+      // EXIF orientation (1 = upright). PDF viewers ignore the tag, so rotated photos are redrawn.
+      async function jpegOrientation(file) {
+        const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+        let p = 2;
+        while (p + 4 < v.byteLength && v.getUint8(p) === 0xff) {
+          if (v.getUint8(p + 1) === 0xe1 && p + 18 < v.byteLength && v.getUint32(p + 4) === 0x45786966) {
+            const t = p + 10, le = v.getUint16(t) === 0x4949;
+            const d = t + v.getUint32(t + 4, le);
+            if (d + 2 > v.byteLength) return 1;
+            for (let i = 0, n = v.getUint16(d, le); i < n && d + 14 + i * 12 <= v.byteLength; i++) {
+              if (v.getUint16(d + 2 + i * 12, le) === 0x0112) return v.getUint16(d + 10 + i * 12, le);
+            }
+          }
+          p += 2 + v.getUint16(p + 2);
+        }
+        return 1;
+      }
       async function jpegToReencodedBytes(file, quality) {
         const bitmap = await createImageBitmap(file);
         let w = bitmap.width;
@@ -677,7 +694,7 @@ const seo = {
               const bytes = new Uint8Array(arrayBuffer);
               embedImage = await pdf.embedPng(bytes);
             } else {
-              if (quality < 1) {
+              if (quality < 1 || (await jpegOrientation(file)) > 1) {
                 const jpgBytes = await jpegToReencodedBytes(file, quality);
                 embedImage = await pdf.embedJpg(jpgBytes);
               } else {
@@ -691,8 +708,8 @@ const seo = {
             let ph = pageH;
             if (pageSize === 'Original') {
               // Recalculate per-image if Original, since margins already included in getPageDimensions
-              pw = pageW;
-              ph = pageH;
+              pw = imgW + margin * 2;
+              ph = imgH + margin * 2;
             }
 
             const page = pdf.addPage([pw, ph]);
@@ -702,7 +719,7 @@ const seo = {
             let drawW, drawH, drawX, drawY;
 
             if (fitMode === 'fit') {
-              const scale = Math.min(availW / imgW, availH / imgH, 1);
+              const scale = Math.min(availW / imgW, availH / imgH);
               drawW = imgW * scale;
               drawH = imgH * scale;
               drawX = margin + (availW - drawW) / 2;

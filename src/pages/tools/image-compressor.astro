@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import UpdatedBadge from '../../components/content/UpdatedBadge.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -428,6 +428,8 @@ const seo = {
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d');
+          // JPEG has no transparency: put transparent areas on white, not black
+          if (formatSelect.value === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
           ctx.drawImage(img, 0, 0, w, h);
 
           const mime = formatSelect.value;
@@ -451,7 +453,7 @@ const seo = {
               savingsBadge.textContent = savings + '% smaller';
               savingsBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-100';
             } else {
-              savingsBadge.textContent = 'Same size';
+              savingsBadge.textContent = savings < 0 ? -savings + '% larger' : 'Same size';
               savingsBadge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-600 border border-amber-100';
             }
 
