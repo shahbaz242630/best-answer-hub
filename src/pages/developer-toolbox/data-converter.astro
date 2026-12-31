@@ -4,7 +4,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -41,7 +41,7 @@ const faqs = [
   },
   {
     q: 'Can I convert YAML to JSON?',
-    a: 'Yes. Paste YAML into the Best Answer Hub Data Converter, set the output format to JSON, and click Convert. The tool parses YAML mappings (key: value), sequences (- item), and nested structures into the equivalent JSON representation. It supports strings, numbers, booleans, nulls, arrays, and nested objects. One important gotcha: YAML 1.1 parsers treat values like yes, no, on, and off as booleans, for example the ISO country code NO silently becomes false unless quoted. Advanced YAML features like anchors and aliases are not supported, which covers the vast majority of Docker Compose, Kubernetes, and CI/CD use cases.',
+    a: 'Yes. Paste YAML into the Best Answer Hub Data Converter, set the output format to JSON, and click Convert. The tool parses YAML mappings (key: value), sequences (- item), and nested structures into the equivalent JSON representation. It supports strings, numbers, booleans, nulls, arrays, and nested objects. One important gotcha: YAML 1.1 parsers treat values like yes, no, on, and off as booleans, for example the ISO country code NO silently becomes false unless quoted. Comments, inline lists and maps, and block text are supported. Anchors, aliases, tags, and multi-document files are not, and the tool shows an error instead of guessing.',
   },
   {
     q: 'Can I use the Data Converter offline?',
@@ -57,7 +57,7 @@ const faqs = [
   },
   {
     q: 'How does this compare to ConvertCSV.com or CodeBeautify?',
-    a: 'ConvertCSV.com and CodeBeautify offer similar conversion features, but both have significant drawbacks. CodeBeautify and JSONFormatter.org had a major security breach in November 2025 that exposed over 80,000 user submissions publicly, including credentials and PII. Both sites also upload your data to their servers for processing. The Best Answer Hub Data Converter is 100% client-side, has no ads, requires no signup, and processes everything locally, making it the safest choice for sensitive data.',
+    a: 'ConvertCSV.com and CodeBeautify offer similar conversion features, and both are established tools. In November 2025, security firm watchTowr reported collecting more than 80,000 submissions that users had saved on CodeBeautify and JSONFormatter.org, including credentials and personal data, through their public "Recent Links" pages. The Best Answer Hub Data Converter is 100% client-side, has no ads, requires no signup, and processes everything locally, with no save or share feature that could expose your input.',
   },
   {
     q: 'What are common use cases for the Data Converter?',
@@ -255,7 +255,19 @@ const seo = {
       }
 
       // --- CSV Parser ---
+      function sniffDelimiter(text) {
+        const counts = { ',': 0, ';': 0, '\t': 0 };
+        let quoted = false;
+        for (const ch of text) {
+          if (ch === '"') quoted = !quoted;
+          else if (!quoted && ch === '\n') break;
+          else if (!quoted && ch in counts) counts[ch]++;
+        }
+        return Object.keys(counts).reduce((best, d) => (counts[d] > counts[best] ? d : best), ',');
+      }
       function parseCSV(text) {
+        text = text.replace(/^\uFEFF/, '');
+        const delimiter = sniffDelimiter(text);
         const rows = [];
         let row = [];
         let cell = '';
@@ -274,7 +286,7 @@ const seo = {
           } else {
             if (ch === '"') {
               inQuotes = true;
-            } else if (ch === ',') {
+            } else if (ch === delimiter) {
               row.push(cell);
               cell = '';
             } else if (ch === '\n') {
@@ -304,15 +316,16 @@ const seo = {
 
       function toCSV(data) {
         if (!Array.isArray(data) || data.length === 0) return '';
-        const headers = Object.keys(data[0]);
+        data = data.map(r => (r !== null && typeof r === 'object' && !Array.isArray(r) ? r : { value: r }));
+        const headers = [...new Set(data.flatMap(r => Object.keys(r)))];
         const escape = (val) => {
-          const s = val === null || val === undefined ? '' : String(val);
-          if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+          const s = val === null || val === undefined ? '' : typeof val === 'object' ? JSON.stringify(val) : String(val);
+          if (s.includes(',') || s.includes('"') || s.includes('\n') || s.includes('\r')) {
             return '"' + s.replace(/"/g, '""') + '"';
           }
           return s;
         };
-        const lines = [headers.join(','), ...data.map(row => headers.map(h => escape(row[h])).join(','))];
+        const lines = [headers.map(escape).join(','), ...data.map(row => headers.map(h => escape(row[h])).join(','))];
         return lines.join('\n');
       }
 
@@ -320,23 +333,112 @@ const seo = {
       // Recursive, indentation-based YAML parser (practical subset: maps, sequences,
       // nested structures, scalars). Correctly handles nested maps and the compact
       // "list of maps" form (- key: value with indented sibling keys).
+      // Position of the colon that ends a mapping key, or -1
+      function yamlColon(s) {
+        const m = s.match(/^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*')\s*:(?=\s|$)/);
+        if (m) return m[0].length - 1;
+        return /^["'\[{]/.test(s) ? -1 : s.search(/:(?=\s|$)/);
+      }
+      function stripYamlComment(s) {
+        let quote = '';
+        for (let i = 0; i < s.length; i++) {
+          const ch = s[i];
+          if (quote) {
+            if (ch === '\\' && quote === '"') i++;
+            else if (ch === quote) quote = '';
+          } else if ((ch === '"' || ch === "'") && (i === 0 || /[\s\[{,]/.test(s[i - 1]))) quote = ch;
+          else if (ch === '#' && (i === 0 || /\s/.test(s[i - 1]))) return s.slice(0, i).trimEnd();
+        }
+        return s;
+      }
+      // Inline [lists] and {maps}
+      function parseYamlFlow(s) {
+        let i = 0;
+        const skip = () => { while (/\s/.test(s[i] || '')) i++; };
+        const fail = () => { throw new Error('Could not read YAML value: ' + s); };
+        function scalar(stops) {
+          skip();
+          const start = i;
+          if (s[i] === '"' || s[i] === "'") {
+            const q = s[i++];
+            while (i < s.length && s[i] !== q) i += s[i] === '\\' && q === '"' ? 2 : 1;
+            i++;
+          } else while (i < s.length && !stops.includes(s[i]) && !(s[i] === ':' && /[\s,\]}]/.test(s[i + 1] || ' '))) i++;
+          return parseYAMLValue(s.slice(start, i));
+        }
+        function node() {
+          skip();
+          const open = s[i];
+          if (open !== '[' && open !== '{') return scalar(',]}');
+          const close = open === '[' ? ']' : '}';
+          const out = open === '[' ? [] : {};
+          i++;
+          for (;;) {
+            skip();
+            if (i >= s.length) fail();
+            if (s[i] === close) { i++; return out; }
+            if (open === '[') out.push(node());
+            else {
+              const key = String(scalar(',]}'));
+              skip();
+              if (s[i] === ':') { i++; out[key] = node(); } else out[key] = null;
+            }
+            skip();
+            if (s[i] === ',') i++;
+            else if (s[i] !== close) fail();
+          }
+        }
+        const value = node();
+        skip();
+        if (i < s.length) fail();
+        return value;
+      }
+
       function parseYAML(text) {
         const lines = [];
-        for (const raw of text.split('\n')) {
-          const content = raw.trim();
-          if (!content || content.startsWith('#')) continue;
-          lines.push({ indent: raw.length - raw.trimStart().length, content });
+        const rawLines = text.replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n');
+        for (let n = 0; n < rawLines.length; n++) {
+          const raw = rawLines[n];
+          let content = stripYamlComment(raw.trim());
+          if (!content || content === '...' || /^%/.test(raw)) continue;
+          if (content === '---') {
+            if (lines.length) throw new Error('Only one YAML document can be converted at a time (line ' + (n + 1) + ').');
+            continue;
+          }
+          if (/^(-\s+)*\?\s/.test(content)) throw new Error('Could not read YAML near line ' + (n + 1) + ': ' + content);
+          // Block text: | keeps line breaks, > folds them
+          const block = content.match(/(?:^|[:-]\s+)([|>])([+-]?)$/);
+          if (block) {
+            const dashes = raw.match(/^\s*(?:-\s+)*/)[0].length;
+            const parent = yamlColon(content.replace(/^(?:-\s+)*/, '')) >= 0 ? dashes : raw.search(/\S/);
+            const body = [];
+            while (n + 1 < rawLines.length && (!rawLines[n + 1].trim() || rawLines[n + 1].search(/\S/) > parent)) body.push(rawLines[++n]);
+            const first = body.find(l => l.trim());
+            const cut = first ? first.search(/\S/) : 0;
+            const full = body.map(l => l.slice(cut)).join('\n');
+            let value = full.replace(/\n+$/, '');
+            if (block[1] === '>') value = value.replace(/([^\n])(\n+)(?=[^\n ])/g, (m, c, nl) => c + (nl.length === 1 ? ' ' : nl.slice(1)));
+            if (value && block[2] === '') value += '\n';
+            if (block[2] === '+') value += full.slice(full.replace(/\n+$/, '').length) + '\n';
+            content = content.slice(0, -(1 + block[2].length)) + JSON.stringify(value);
+          }
+          lines.push({ indent: raw.length - raw.trimStart().length, content, number: n + 1 });
         }
         let pos = 0;
-        const isMapEntry = (s) => (s.startsWith('"') || s.startsWith("'")) ? false : /^[^:]+:(\s.*|)$/.test(s);
+        const unsupported = (line) => { throw new Error('Could not read YAML near line ' + line.number + ': ' + line.content); };
+        const isMapEntry = (s) => yamlColon(s) >= 0;
 
         function addEntry(obj, content, keyIndent) {
-          const ci = content.indexOf(':');
-          const key = content.slice(0, ci).trim();
+          const ci = yamlColon(content);
+          const rawKey = content.slice(0, ci).trim();
+          const key = /^["']/.test(rawKey) ? parseYAMLValue(rawKey) : rawKey;
           const valStr = content.slice(ci + 1).trim();
           if (valStr === '') {
-            const child = parseNode(keyIndent + 1);
-            obj[key] = child === null ? {} : child;
+            // A list may sit at the same indent as its key
+            const next = lines[pos];
+            const sameIndentList = next && next.indent === keyIndent && (next.content === '-' || next.content.startsWith('- '));
+            const child = parseNode(sameIndentList ? keyIndent : keyIndent + 1);
+            obj[key] = child;
           } else {
             obj[key] = parseYAMLValue(valStr);
           }
@@ -346,7 +448,7 @@ const seo = {
           while (pos < lines.length && lines[pos].indent === indent &&
                  !lines[pos].content.startsWith('- ') && lines[pos].content !== '-') {
             const line = lines[pos];
-            if (line.content.indexOf(':') < 0) { pos++; continue; }
+            if (yamlColon(line.content) < 0) unsupported(line);
             pos++;
             addEntry(obj, line.content, indent);
           }
@@ -358,19 +460,23 @@ const seo = {
                  (lines[pos].content.startsWith('- ') || lines[pos].content === '-')) {
             const line = lines[pos];
             const rest = line.content === '-' ? '' : line.content.slice(2).trim();
-            if (rest === '') {
+            if (rest.startsWith('- ')) {
+              // List directly inside a list
+              lines[pos] = { indent: indent + line.content.length - rest.length, content: rest, number: line.number };
+              arr.push(parseNode(indent + 1));
+            } else if (rest === '') {
               pos++;
               const child = parseNode(indent + 1);
               arr.push(child === null ? null : child);
             } else if (isMapEntry(rest)) {
-              // Compact map item: first key inline with the dash, siblings at indent+2.
-              const itemIndent = indent + 2;
+              // Compact map item: first key inline with the dash, siblings aligned with it.
+              const itemIndent = indent + line.content.length - rest.length;
               const obj = {};
               pos++;
               addEntry(obj, rest, itemIndent);
               while (pos < lines.length && lines[pos].indent === itemIndent &&
                      !lines[pos].content.startsWith('- ') && lines[pos].content !== '-') {
-                if (lines[pos].content.indexOf(':') < 0) { pos++; continue; }
+                if (yamlColon(lines[pos].content) < 0) unsupported(lines[pos]);
                 const sib = lines[pos]; pos++;
                 addEntry(obj, sib.content, itemIndent);
               }
@@ -391,21 +497,35 @@ const seo = {
         }
 
         if (lines.length === 0) return {};
+        if (lines.length === 1 && yamlColon(lines[0].content) < 0 && !/^-( |$)/.test(lines[0].content)) return parseYAMLValue(lines[0].content);
         const result = parseNode(lines[0].indent);
+        if (pos < lines.length) unsupported(lines[pos]);
         return result === null ? {} : result;
       }
 
       function parseYAMLValue(s) {
         s = s.trim();
-        if (s === '' || s === '~' || s === 'null') return null;
-        if (s === 'true') return true;
-        if (s === 'false') return false;
-        if (s === 'yes') return true;
-        if (s === 'no') return false;
-        if (/^\d+$/.test(s)) return parseInt(s);
-        if (/^\d+\.\d+$/.test(s)) return parseFloat(s);
-        if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) return s.slice(1, -1);
+        if (s === '' || s === '~' || /^(null|Null|NULL)$/.test(s)) return null;
+        if (/^[[{]/.test(s)) return parseYamlFlow(s);
+        if (/^[&*!]/.test(s)) throw new Error('YAML anchors, aliases, and tags are not supported: ' + s);
+        if (/^(true|True|TRUE|yes|Yes|YES|on|On|ON)$/.test(s)) return true;
+        if (/^(false|False|FALSE|no|No|NO|off|Off|OFF)$/.test(s)) return false;
+
+
+        if (/^[-+]?(0|[1-9]\d*)(\.\d*)?([eE][-+]?\d+)?$/.test(s)) return /^[-+]?\d+$/.test(s) && !Number.isSafeInteger(Number(s)) ? s : Number(s);
+
+        if (s.length > 1 && s.startsWith("'") && s.endsWith("'")) return s.slice(1, -1).replace(/''/g, "'");
+        if (s.length > 1 && s.startsWith('"') && s.endsWith('"')) {
+          try { return JSON.parse(s.replace(/\\(\\|x([0-9a-fA-F]{2}))/g, (m, c, hex) => (hex ? '\\u00' + hex : m))); } catch (e) { return s.slice(1, -1); }
+        }
+        if (/^["']/.test(s)) throw new Error('Quoted YAML text must start and end on one line: ' + s);
         return s;
+      }
+
+      // Quote any string another YAML parser could read as something else
+      function yamlNeedsQuotes(s) {
+        return s === '' || s !== s.trim() || /^[-?:,\[\]{}#&*!|>'"%@`]/.test(s) || /:(\s|$)|\s#|[\x00-\x1f\x7f\u0085\u2028\u2029]/.test(s) ||
+          /^(~|null|true|false|yes|no|on|off|y|n)$/i.test(s) || /^[-+.\d][\w.:+-]*$/.test(s);
       }
 
       function toYAML(obj, indent) {
@@ -415,7 +535,7 @@ const seo = {
         if (typeof obj === 'boolean') return obj ? 'true' : 'false';
         if (typeof obj === 'number') return String(obj);
         if (typeof obj === 'string') {
-          if (obj.includes(':') || obj.includes('#') || obj.includes('\n') || obj.startsWith('-')) return '"' + obj.replace(/"/g, '\\"') + '"';
+          if (yamlNeedsQuotes(obj)) return JSON.stringify(obj);
           return obj;
         }
         if (Array.isArray(obj)) {
@@ -424,12 +544,13 @@ const seo = {
         }
         const keys = Object.keys(obj);
         if (keys.length === 0) return '{}';
-        return keys.map(k => {
+        obj = Object.fromEntries(keys.map(k => [yamlNeedsQuotes(k) ? JSON.stringify(k) : k, obj[k]]));
+        return Object.keys(obj).map(k => {
           const val = toYAML(obj[k], indent + 1);
-          if (typeof obj[k] === 'object' && obj[k] !== null && !Array.isArray(obj[k])) {
+          if (typeof obj[k] === 'object' && obj[k] !== null && !Array.isArray(obj[k]) && Object.keys(obj[k]).length) {
             return pad + k + ':\n' + val;
           }
-          if (Array.isArray(obj[k])) {
+          if (Array.isArray(obj[k]) && obj[k].length) {
             return pad + k + ':\n' + val;
           }
           return pad + k + ': ' + val;
@@ -438,7 +559,7 @@ const seo = {
 
       // --- XML Parser ---
       function xmlToJson(node) {
-        if (node.nodeType === 3) {
+        if (node.nodeType === 3 || node.nodeType === 4) { // text or CDATA
           const text = node.nodeValue.trim();
           return text || undefined;
         }
@@ -507,6 +628,13 @@ const seo = {
 
       function jsonToXml(obj, rootName) {
         rootName = rootName || 'root';
+        const source = JSON.stringify(obj) || '';
+        function xmlName(key) {
+          const prefix = key.split(':')[0];
+          const keepColon = /^[^:]+:[^:]+$/.test(key) && (/^xml/.test(prefix) || source.includes('"@xmlns:' + prefix + '"'));
+          const name = key.replace(keepColon ? /[^\w.\-:\u00C0-\uFFFD]/g : /[^\w.\-\u00C0-\uFFFD]/g, '_');
+          return /^[A-Za-z_\u00C0-\uFFFD]/.test(name) ? name : '_' + name;
+        }
         function toXml(val, name) {
           if (val === null || val === undefined) return '<' + name + ' />';
           if (typeof val === 'string') return '<' + name + '>' + escapeXml(val) + '</' + name + '>';
@@ -518,26 +646,28 @@ const seo = {
           let children = '';
           for (const k of Object.keys(val)) {
             if (k.startsWith('@')) {
-              attrs += ' ' + k.slice(1) + '="' + escapeXml(String(val[k])) + '"';
+              attrs += ' ' + xmlName(k.slice(1)) + '="' + escapeXml(String(val[k])) + '"';
             } else if (k === '#text') {
-              children = escapeXml(String(val[k]));
+              children += escapeXml(String(val[k]));
             } else {
-              children += toXml(val[k], k);
+              children += toXml(val[k], xmlName(k));
             }
           }
           return '<' + name + attrs + '>' + children + '</' + name + '>';
         }
         function escapeXml(s) {
-          return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
         if (typeof obj === 'object' && obj !== null && !Array.isArray(obj)) {
           const keys = Object.keys(obj);
           if (keys.length === 1) {
-            return '<?xml version="1.0" encoding="UTF-8"?>\n' + toXml(obj[keys[0]], keys[0]);
+            // XML allows one root element, so a list becomes <name><item>...</item></name>
+            const only = obj[keys[0]];
+            return '<?xml version="1.0" encoding="UTF-8"?>\n' + toXml(Array.isArray(only) ? { item: only } : only, xmlName(keys[0]));
           }
         }
-        return '<?xml version="1.0" encoding="UTF-8"?>\n' + toXml(obj, rootName);
+        return '<?xml version="1.0" encoding="UTF-8"?>\n' + toXml(Array.isArray(obj) ? { item: obj } : obj, rootName);
       }
 
       // --- Samples ---
@@ -585,7 +715,13 @@ const seo = {
           if (to === 'csv') {
             if (Array.isArray(data)) output = toCSV(data);
             else if (typeof data === 'object' && data !== null) {
-              // Try to extract array from object
+              // Step into wrapper objects such as { users: { user: [...] } } to find the rows
+              for (;;) {
+                const names = Object.keys(data);
+                const inner = data[names[0]];
+                if (names.length !== 1 || inner === null || typeof inner !== 'object' || Array.isArray(inner)) break;
+                data = inner;
+              }
               const keys = Object.keys(data);
               if (keys.length === 1 && Array.isArray(data[keys[0]])) output = toCSV(data[keys[0]]);
               else output = toCSV([data]);
@@ -600,6 +736,7 @@ const seo = {
 
           document.getElementById('conv-output').value = output;
         } catch (e) {
+          document.getElementById('conv-output').value = '';
           showError('Conversion error: ' + e.message);
         }
       }

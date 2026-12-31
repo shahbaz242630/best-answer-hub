@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'What is the JavaScript Temporal API, and does it replace Unix timestamps?',
-    a: 'The Temporal API does not replace Unix timestamps. It replaces JavaScript\'s error-prone <code>Date</code> object. Temporal reached TC39 Stage 4 in March 2026 and is part of ES2026, now shipping natively in Chrome 144, Firefox 139, and Node.js 26. It introduces immutable types like <code>Temporal.Instant</code> (nanosecond-precision point on the Unix epoch), <code>Temporal.ZonedDateTime</code> (DST-safe scheduling), and <code>Temporal.PlainDateTime</code> (calendar date without a timezone). Under the hood, <code>Temporal.Now.instant().epochSeconds</code> still returns a Unix integer, the epoch convention is unchanged. The <code>@js-temporal/polyfill</code> package backfills support for older runtimes, and the Best Answer Hub Timestamp Converter remains fully compatible with Temporal output values.',
+    a: 'The Temporal API does not replace Unix timestamps. It replaces JavaScript\'s error-prone <code>Date</code> object. Temporal reached TC39 Stage 4 in March 2026 and is slated for ES2027, already shipping natively in Chrome 144, Firefox 139, and Node.js 26. It introduces immutable types like <code>Temporal.Instant</code> (nanosecond-precision point on the Unix epoch), <code>Temporal.ZonedDateTime</code> (DST-safe scheduling), and <code>Temporal.PlainDateTime</code> (calendar date without a timezone). Under the hood, <code>Temporal.Now.instant().epochMilliseconds</code> still counts from the same Unix epoch. The <code>@js-temporal/polyfill</code> package backfills support for older runtimes, and the Best Answer Hub Timestamp Converter remains fully compatible with Temporal output values.',
   },
 ];
 
@@ -184,9 +184,9 @@ const seo = {
         </div>
         <div class="bg-bae-card border border-bae-border rounded-bae p-6">
           <span class="text-xs font-semibold uppercase tracking-wider text-bae-primary">Job Scheduling</span>
-          <h3 class="text-base font-semibold text-bae-ink mt-2 mb-1">Writing cron schedules</h3>
+          <h3 class="text-base font-semibold text-bae-ink mt-2 mb-1">Scheduling one-off jobs</h3>
           <p class="text-xs font-medium text-bae-primary mb-3">Calculate exact Unix timestamps</p>
-          <p class="text-sm text-bae-muted">Calculate the exact Unix timestamp for a scheduled job or cache expiry. Enter the target date and time in plain English, grab the millisecond output, and paste it directly into AWS EventBridge, Vercel Cron, or a <code class="text-xs bg-bae-bg px-1 py-0.5 rounded">setTimeout</code> call.</p>
+          <p class="text-sm text-bae-muted">Calculate the exact Unix timestamp for a one-off job or cache expiry. Enter the target date and time, then use the seconds value for Redis <code class="text-xs bg-bae-bg px-1 py-0.5 rounded">EXPIREAT</code> or the millisecond value in JavaScript. Recurring schedulers such as Vercel Cron take a cron expression instead.</p>
         </div>
         <div class="bg-bae-card border border-bae-border rounded-bae p-6">
           <span class="text-xs font-semibold uppercase tracking-wider text-bae-primary">Log Analysis</span>
@@ -241,9 +241,9 @@ const seo = {
               const d = Math.round(h / 24);
               if (d < 30) { value = d; unit = 'day'; }
               else {
-                const mo = Math.round(d / 30);
+                const mo = Math.max(1, Math.round(d / 30.44));
                 if (mo < 12) { value = mo; unit = 'month'; }
-                else { value = Math.round(mo / 12); unit = 'year'; }
+                else { value = Math.max(1, Math.round(d / 365.25)); unit = 'year'; }
               }
             }
           }
@@ -255,9 +255,9 @@ const seo = {
         const raw = timeInput.value.trim();
         if (!raw) { timeUnixS.textContent = '—'; timeUnixMs.textContent = '—'; timeIso.textContent = '—'; timeLocal.textContent = '—'; timeUtc.textContent = '—'; timeRelative.textContent = '—'; return; }
         let date;
-        if (/^\d+$/.test(raw)) {
-          const num = parseInt(raw, 10);
-          date = new Date(num > 9999999999 ? num : num * 1000);
+        if (/^-?\d+(\.\d+)?$/.test(raw)) {
+          const num = parseFloat(raw);
+          date = new Date(Math.abs(num) > 9999999999 ? num : num * 1000);
         } else {
           date = new Date(raw);
         }

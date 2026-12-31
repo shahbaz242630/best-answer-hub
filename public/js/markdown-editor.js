@@ -1,6 +1,6 @@
 (function() {
   function init() {
-    if (typeof marked === 'undefined' || typeof hljs === 'undefined') {
+    if (typeof marked === 'undefined' || typeof hljs === 'undefined' || typeof DOMPurify === 'undefined') {
       setTimeout(init, 50);
       return;
     }
@@ -26,12 +26,24 @@
       const highlighted = hljs.highlight(text, { language }).value;
       return '<pre class="hljs"><code class="language-' + language + '">' + highlighted + '</code></pre>';
     };
+    // GitHub-style heading anchors, shared by the preview and the TOC button
+    let usedSlugs = {};
+    function headingSlug(text, used) {
+      const base = text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]*>/g, '').trim().toLowerCase()
+        .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+      const n = used['$' + base] || 0;
+      used['$' + base] = n + 1;
+      return n ? base + '-' + n : base;
+    }
+    renderer.heading = function({ tokens, depth, text }) {
+      return '<h' + depth + ' id="' + headingSlug(text, usedSlugs) + '">' + this.parser.parseInline(tokens) + '</h' + depth + '>\n';
+    };
     marked.use({ renderer });
     marked.setOptions({
       gfm: true,
       breaks: false,
-      headerIds: true,
-      mangle: false,
+
+
     });
 
     // Load from storage or sample
@@ -55,7 +67,8 @@
         updateStats();
         return;
       }
-      const html = marked.parse(raw);
+      usedSlugs = {};
+      const html = DOMPurify.sanitize(marked.parse(raw), { FORBID_TAGS: ['style', 'form'], FORBID_ATTR: ['style'] });
       preview.innerHTML = '<div class="markdown-body">' + html + '</div>';
       updateStats();
     }
@@ -160,7 +173,7 @@
       heading3: () => setHeading(3),
       link: () => wrapSelection('[', '](https://example.com)', 'link text'),
       image: () => insertAtCursor('\n![alt text](https://example.com/image.png)\n'),
-      code: () => wrapSelection('`', '`', 'code'),
+      code: () => editor.value.substring(editor.selectionStart, editor.selectionEnd).includes('\n') ? wrapSelection('```\n', '\n```', 'code') : wrapSelection('`', '`', 'code'),
       quote: () => prependLine('> '),
       ul: () => prependLine('- '),
       ol: () => prependLine('1. '),
@@ -168,14 +181,15 @@
       hr: () => insertAtCursor('\n---\n'),
       toc: () => {
         const text = editor.value;
-        const lines = text.split('\n');
+        const headings = marked.lexer(text).filter(t => t.type === 'heading' && t.text.trim());
+        const used = {};
         const toc = [];
-        lines.forEach(line => {
-          const match = line.match(/^(#{1,6})\s+(.+)/);
-          if (match) {
-            const level = match[1].length;
-            const title = match[2].trim();
-            const slug = title.toLowerCase().replace(/[^\w\s-]/g, '').replace(/\s+/g, '-');
+        headings.forEach(h => {
+          const title = h.text.trim();
+          if (title !== 'Table of Contents') {
+            const level = h.depth;
+
+            const slug = headingSlug(title, used);
             toc.push('  '.repeat(level - 1) + '- [' + title + '](#' + slug + ')');
           }
         });
@@ -287,10 +301,16 @@
       URL.revokeObjectURL(url);
     });
 
+    // Styles are embedded so the exported file looks right anywhere
+    let exportCss = '';
+    ['/github-markdown.min.css', '/github-highlight.min.css'].forEach(function(url) {
+      fetch(url).then(res => (res.ok ? res.text() : '')).then(css => { exportCss += css; }).catch(() => {});
+    });
+
     // Download HTML
     document.getElementById('md-dl-html').addEventListener('click', function() {
       const body = preview.querySelector('.markdown-body');
-      const html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Exported Markdown</title>\n<link rel="stylesheet" href="/github-markdown.min.css">\n<link rel="stylesheet" href="/github-highlight.min.css">\n<style>body{padding:2rem;background:#fff;}</style>\n</head>\n<body class="markdown-body">\n' + (body ? body.innerHTML : '') + '\n</body>\n</html>';
+      const html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>Exported Markdown</title>\n<style>' + exportCss + '\nbody{padding:2rem;background:#fff;}</style>\n</head>\n<body class="markdown-body">\n' + (body ? body.innerHTML : '') + '\n</body>\n</html>';
       const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -300,6 +320,11 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
+    });
+
+    // Keep opened files and last-second edits
+    window.addEventListener('pagehide', function() {
+      if (editor.value !== SAMPLE) localStorage.setItem(STORAGE_KEY, editor.value);
     });
 
     // Initial render

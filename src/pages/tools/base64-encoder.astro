@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -46,7 +46,7 @@ const faqs = [
   },
   {
     q: 'What is Base64url and does this tool support it?',
-    a: 'Base64url is a URL-safe variant of Base64 that replaces the plus (+) character with a minus (-) and the slash (/) with an underscore (_), and omits padding equals signs. It is required for JWT tokens, OAuth 2.0 PKCE parameters, and URL query strings. The Best Answer Hub Base64 Encoder outputs standard RFC 4648 Base64. For Base64url decoding, paste the token into the <a href="/tools/jwt-decoder/">Best Answer Hub JWT Decoder</a>, which handles Base64url padding and character substitution automatically.',
+    a: 'Base64url is a URL-safe variant of Base64 that replaces the plus (+) character with a minus (-) and the slash (/) with an underscore (_), and omits padding equals signs. It is required for JWT tokens, OAuth 2.0 PKCE parameters, and URL query strings. The Best Answer Hub Base64 Encoder outputs standard RFC 4648 Base64 and decodes both variants. To read a whole JWT at once, paste the token into the <a href="/tools/jwt-decoder/">Best Answer Hub JWT Decoder</a>, which handles Base64url padding and character substitution automatically.',
   },
   {
     q: 'Is my data sent to a server when I use this tool?',
@@ -62,7 +62,7 @@ const faqs = [
   },
   {
     q: 'How does this tool compare to built-in browser Base64 functions?',
-    a: 'Browsers provide btoa() and atob() for Base64, but these functions only support Latin-1 characters and corrupt emoji or non-ASCII text. The Best Answer Hub Base64 Encoder wraps btoa() and atob() with TextEncoder and TextDecoder to add full Unicode support. It also provides a cleaner interface with copy and clear buttons, error handling with descriptive messages, and responsive design for mobile. If you only need ASCII, btoa() works fine. For real-world Unicode text, this tool is more reliable.',
+    a: 'Browsers provide btoa() and atob() for Base64, but these functions only support Latin-1 characters: btoa() throws an error on emoji, and atob() returns raw bytes instead of readable non-ASCII text. The Best Answer Hub Base64 Encoder wraps btoa() and atob() with TextEncoder and TextDecoder to add full Unicode support. It also provides a cleaner interface with copy and clear buttons, error handling with descriptive messages, and responsive design for mobile. If you only need ASCII, btoa() works fine. For real-world Unicode text, this tool is more reliable.',
   },
   {
     q: 'What is Base64 padding and why do some tokens end with == or =?',
@@ -223,11 +223,11 @@ const seo = {
       document.getElementById('b64-decode').addEventListener('click', () => {
         try {
           const text = b64Input.value.trim();
-          const binString = atob(text);
+          const binString = atob(text.replace(/-/g, '+').replace(/_/g, '/')); // also accepts Base64url
           const bytes = Uint8Array.from(binString, c => c.charCodeAt(0));
-          b64Output.value = new TextDecoder().decode(bytes);
+          b64Output.value = new TextDecoder('utf-8', { ignoreBOM: true }).decode(bytes);
           showError(b64Error, '');
-        } catch (e) { showError(b64Error, 'Invalid Base64: ' + e.message); }
+        } catch (e) { b64Output.value = ''; showError(b64Error, 'Invalid Base64: ' + e.message); }
       });
 
       document.getElementById('b64-copy').addEventListener('click', () => copyText(b64Output.value));

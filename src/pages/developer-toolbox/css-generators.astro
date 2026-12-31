@@ -4,24 +4,24 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
     q: 'What is the Best Answer Hub CSS Generator?',
-    a: 'The Best Answer Hub CSS Generator is a free browser-based suite of four visual design tools: a Box Shadow builder, a Gradient builder, a Flexbox layout generator, and a CSS Grid builder. Each tool provides live sliders, color pickers, and preset buttons that update a real-time preview instantly. As you adjust controls, the tool generates both standard CSS code and Tailwind CSS utility classes that you can copy and paste directly into your project. Everything runs 100% in your browser, so no designs or data are ever uploaded to a server.',
+    a: 'The Best Answer Hub CSS Generator is a free browser-based suite of four visual design tools: a Box Shadow builder, a Gradient builder, a Flexbox layout generator, and a CSS Grid builder. Each tool provides live controls such as sliders, color pickers, and dropdowns that update a real-time preview instantly. As you adjust controls, the tool generates both standard CSS code and Tailwind CSS utility classes that you can copy and paste directly into your project. Everything runs 100% in your browser, so no designs or data are ever uploaded to a server.',
   },
   {
     q: 'Is the CSS Generator free and safe to use?',
-    a: 'The Best Answer Hub CSS Generator is completely free with no usage limits and no signup required. It is safe because all preview rendering and code generation happens locally inside your browser using vanilla JavaScript and the HTML Canvas and DOM APIs. Your design choices, color values, and layout configurations are never sent to a server, stored in a database, or logged anywhere. You can verify this by disconnecting from the internet after loading the page. The Best Answer Hub generator will continue to work perfectly.',
+    a: 'The Best Answer Hub CSS Generator is completely free with no usage limits and no signup required. It is safe because all preview rendering and code generation happens locally inside your browser using vanilla JavaScript and the DOM APIs. Your design choices, color values, and layout configurations are never sent to a server, stored in a database, or logged anywhere. You can verify this by disconnecting from the internet after loading the page. The Best Answer Hub generator will continue to work perfectly.',
   },
   {
     q: 'How do I use the Box Shadow Generator?',
-    a: 'In the Best Answer Hub CSS Generator, open the Box Shadow tab and adjust the sliders for horizontal offset, vertical offset, blur radius, and spread radius. Choose a shadow color using the color picker and set its opacity with the alpha slider. Toggle the "Inset" switch to create an inner shadow. You can add multiple shadow layers by clicking "Add Layer" and stack them for complex depth effects. The live preview updates instantly, and both the CSS <code>box-shadow</code> declaration and the Tailwind arbitrary-value class are generated below. Click "Copy CSS" or "Copy Tailwind" to grab the code.',
+    a: 'In the Best Answer Hub CSS Generator, open the Box Shadow tab and set the horizontal offset, vertical offset, blur radius, and spread radius. Choose a shadow color using the color picker and set its opacity with the alpha slider. Toggle the "Inset" switch to create an inner shadow. You can add multiple shadow layers by clicking "Add Layer" and stack them for complex depth effects. The live preview updates instantly, and both the CSS <code>box-shadow</code> declaration and the Tailwind arbitrary-value class are generated below. Click "Copy CSS" or "Copy Tailwind" to grab the code.',
   },
   {
     q: 'How do I use the Gradient Generator?',
-    a: 'In the Best Answer Hub CSS Generator, open the Gradient tab and select the type: linear, radial, or conic. For linear gradients, adjust the angle with the rotation slider. Add color stops by clicking "Add Stop" and position them along the gradient bar by dragging the handles or entering exact percentages. Change each stop\'s color with the color picker. The live preview shows the full gradient in real time. The generator outputs standard CSS <code>background</code> syntax and Tailwind <code>bg-gradient-to-* from-* to-*</code> classes with arbitrary values for precise color stops.',
+    a: 'In the Best Answer Hub CSS Generator, open the Gradient tab and select the type: linear, radial, or conic. For linear gradients, adjust the angle with the rotation slider. Add color stops by clicking "Add Stop" and position each one with its percentage slider. Change each stop\'s color with the color picker. The live preview shows the full gradient in real time. The generator outputs standard CSS <code>background</code> syntax and Tailwind <code>bg-gradient-to-* from-* to-*</code> classes with arbitrary values for precise color stops.',
   },
   {
     q: 'How do I use the Flexbox Generator?',
@@ -53,7 +53,7 @@ const faqs = [
   },
   {
     q: 'Does the generator support dark mode previews?',
-    a: 'The Best Answer Hub CSS Generator\'s live preview areas use a checkerboard pattern and neutral backgrounds so you can see how shadows, gradients, and layouts behave on both light and dark surfaces. For gradients and shadows, the preview includes a toggle between light and dark background modes so you can verify contrast and visibility. Flexbox and Grid previews show on both light and dark backgrounds for realistic context.',
+    a: 'Not currently. The Best Answer Hub CSS Generator shows its live previews on a light, neutral background. To check a shadow or gradient on a dark surface, copy the CSS into your own dark page or test it in your browser\'s Developer Tools. Shadows in particular are hard to see on dark backgrounds, so a lighter shadow color or a subtle border often works better there.',
   },
   {
     q: 'What browsers are supported?',
@@ -65,7 +65,7 @@ const faqs = [
   },
   {
     q: 'What is the difference between CSS box-shadow and filter: drop-shadow()?',
-    a: 'CSS <code>box-shadow</code> always follows the rectangular bounding box of the element, so even on transparent PNGs and SVG icons, the shadow appears as a rectangle. The <code>filter: drop-shadow()</code> function follows the actual alpha channel of the element, tracing the outline of a logo, icon path, or image cutout. In practice: use <code>box-shadow</code> for cards, buttons, and divs where rectangular shadows look correct. Use <code>filter: drop-shadow()</code> for logos and PNGs with transparent backgrounds where you want the shadow to follow the shape. Note that the Best Answer Hub CSS Generator\'s Box Shadow tool supports multiple stacked shadow layers, a feature not available in <code>filter: drop-shadow()</code>, which only accepts a single value. Browser support for both is universal since 2020.',
+    a: 'CSS <code>box-shadow</code> always follows the rectangular bounding box of the element, so even on transparent PNGs and SVG icons, the shadow appears as a rectangle. The <code>filter: drop-shadow()</code> function follows the actual alpha channel of the element, tracing the outline of a logo, icon path, or image cutout. In practice: use <code>box-shadow</code> for cards, buttons, and divs where rectangular shadows look correct. Use <code>filter: drop-shadow()</code> for logos and PNGs with transparent backgrounds where you want the shadow to follow the shape. Note that the Best Answer Hub CSS Generator\'s Box Shadow tool supports multiple stacked shadow layers in one property, while <code>filter: drop-shadow()</code> takes one shadow per function, so you chain several functions to stack them. Browser support for both is universal since 2020.',
   },
 ];
 
@@ -494,7 +494,8 @@ const seo = {
           container.querySelectorAll('.shadow-' + prop).forEach(input => {
             input.addEventListener('input', function() {
               const idx = parseInt(this.dataset.idx);
-              shadowLayers[idx][prop] = parseInt(this.value) || 0;
+              const value = parseInt(this.value) || 0;
+              shadowLayers[idx][prop] = prop === 'blur' ? Math.max(0, value) : value; // CSS rejects a negative blur
               updateShadow();
             });
           });
@@ -622,7 +623,7 @@ const seo = {
         let tw = '';
         if (type === 'linear') {
           const dirMap = { '0': 'bg-gradient-to-t', '45': 'bg-gradient-to-tr', '90': 'bg-gradient-to-r', '135': 'bg-gradient-to-br', '180': 'bg-gradient-to-b', '225': 'bg-gradient-to-bl', '270': 'bg-gradient-to-l', '315': 'bg-gradient-to-tl' };
-          if (dirMap[angle] && stops.length === 2) {
+          if (dirMap[angle] && stops.length === 2 && stops[0].pos === 0 && stops[1].pos === 100) {
             // Idiomatic Tailwind gradient utilities for cardinal angles with two stops.
             tw = dirMap[angle] + ' from-[' + stops[0].color + '] to-[' + stops[stops.length - 1].color + ']';
           } else {
@@ -726,11 +727,11 @@ const seo = {
         document.getElementById('grid-css').textContent = css;
 
         const twCols = cols <= 6 ? ' grid-cols-' + cols : ' grid-cols-[' + cols + ']';
-        const twRows = rows <= 6 ? ' grid-rows-' + rows : ' grid-rows-[' + rows + ']';
+        const twRows = ' grid-rows-[repeat(' + rows + ',minmax(3rem,auto))]';
         const twGap = gap > 0 ? ' gap-[' + gap + 'px]' : '';
         const twJust = justify === 'stretch' ? '' : ' justify-items-' + justify;
         const twAlign = align === 'stretch' ? '' : ' items-' + align;
-        document.getElementById('grid-tw').textContent = 'grid' + twCols + (rows !== '1' ? twRows : '') + twGap + twJust + twAlign;
+        document.getElementById('grid-tw').textContent = 'grid' + twCols + twRows + twGap + twJust + twAlign;
       }
 
       ['grid-cols','grid-rows','grid-gap'].forEach(id => {

@@ -4,7 +4,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -45,11 +45,11 @@ const faqs = [
   },
   {
     q: 'Does the Diff Checker support large files?',
-    a: 'Yes. The Best Answer Hub Diff Checker can handle texts up to several megabytes in size, limited only by your browser\'s memory and JavaScript engine. For files under 1 MB, comparison is effectively instant on any modern device. For very large files over 5 MB, you may notice a brief processing delay because the LCS algorithm runs in the main thread. If you regularly compare large SQL dumps, Terraform state files, or full log outputs, split them into smaller sections for faster results.',
+    a: 'Yes. The Best Answer Hub Diff Checker can handle texts of several thousand lines, limited by your browser\'s memory and JavaScript engine. Texts of a few thousand lines compare almost at once. Beyond roughly 10,000 lines, the text boxes themselves become slow, and two very long texts that differ almost everywhere are refused with a message. If you regularly compare large SQL dumps, Terraform state files, or full log outputs, split them into smaller sections for faster results.',
   },
   {
     q: 'Why should I use this instead of Diffchecker.com?',
-    a: 'Diffchecker.com uploads your text to their cloud servers for processing, which means proprietary code, API keys, or sensitive configuration data leaves your device. A privacy audit confirmed the URL changes to /unsaved/{unique-id} after each comparison, meaning the diff is transmitted to and stored on Diffchecker\'s servers. Diffchecker\'s own desktop app markets itself as "Your diffs never leave your computer", an implicit admission the web version does the opposite. The Best Answer Hub Diff Checker never uploads anything: all processing is local, with no ads and no signup.',
+    a: 'Diffchecker.com is a popular tool with cloud saving, share links, and comments. For work that must stay offline, it points users to its paid desktop app, promoted with the line that your diffs never leave your computer. The Best Answer Hub Diff Checker never uploads anything: all processing is local, with no ads and no signup.',
   },
   {
     q: 'Can I compare code from Git repositories?',
@@ -57,7 +57,7 @@ const faqs = [
   },
   {
     q: 'Does the Diff Checker create shareable links?',
-    a: 'Not currently. Cloud-based diff tools like Diffchecker.com encode your text into a URL stored on their servers. Diffchecker Pro charges $15/month for persistent shareable links. The Best Answer Hub Diff Checker prioritises privacy over shareability: no text is ever sent to a server, so there is nothing to store. To share a diff, use the "Copy Result" button and paste the plain-text output into an email, Slack message, or pull request description.',
+    a: 'Not currently. Cloud-based diff tools like Diffchecker.com save your text on their servers so that a link can open it. The Best Answer Hub Diff Checker prioritises privacy over shareability: no text is ever sent to a server, so there is nothing to store. To share a diff, use the "Copy Result" button and paste the plain-text output into an email, Slack message, or pull request description.',
   },
   {
     q: 'What diff algorithm does this tool use?',
@@ -270,15 +270,30 @@ const seo = {
         return result;
       }
 
+      const MAX_CELLS = 400000000; // about 20,000 x 20,000 lines; beyond this the tab would freeze or run out of memory
+
       function diffLines(oldText, newText) {
-        const oldLines = oldText.split('\n');
-        const newLines = newText.split('\n');
-        return lcsDiff(oldLines, newLines, (a, b) => a === b);
+        const oldLines = oldText === '' ? [] : oldText.split('\n');
+        const newLines = newText === '' ? [] : newText.split('\n');
+        // Skip the identical start and end so only the changed middle needs the LCS table
+        const max = Math.min(oldLines.length, newLines.length);
+        let head = 0, tail = 0;
+        while (head < max && oldLines[head] === newLines[head]) head++;
+        while (tail < max - head && oldLines[oldLines.length - 1 - tail] === newLines[newLines.length - 1 - tail]) tail++;
+        const oldMid = oldLines.slice(head, oldLines.length - tail);
+        const newMid = newLines.slice(head, newLines.length - tail);
+        if (oldMid.length * newMid.length > MAX_CELLS) {
+          throw new Error('These texts have too many differing lines to compare at once. Split them into smaller sections and try again.');
+        }
+        const same = line => ({ type: 'same', oldItem: line, newItem: line });
+        return oldLines.slice(0, head).map(same)
+          .concat(lcsDiff(oldMid, newMid, (a, b) => a === b), oldLines.slice(oldLines.length - tail).map(same));
       }
 
       function diffWords(oldLine, newLine) {
         const oldWords = oldLine.split(/(\s+)/);
         const newWords = newLine.split(/(\s+)/);
+        if (oldWords.length * newWords.length > MAX_CELLS) return [{ type: 'remove', oldItem: oldLine }, { type: 'add', newItem: newLine }];
         return lcsDiff(oldWords, newWords, (a, b) => a === b);
       }
 
@@ -289,7 +304,10 @@ const seo = {
 
         const leftCol = document.createElement('div');
         const rightCol = document.createElement('div');
-        leftCol.className = 'border-r border-bae-border';
+        // Both columns share the grid's rows, so wrapped lines stay aligned
+        leftCol.style.display = rightCol.style.display = 'contents';
+        container.style.gridAutoFlow = 'column';
+        container.style.gridTemplateRows = 'repeat(' + diff.length + ', auto)';
 
         let added = 0, removed = 0, same = 0;
 
@@ -467,15 +485,36 @@ const seo = {
           return;
         }
 
-        const lineDiff = diffLines(oldText, newText);
+        let lineDiff;
+        try {
+          lineDiff = diffLines(oldText, newText);
+        } catch (e) {
+          output.textContent = e.message;
+          statsEl.classList.add('hidden');
+          lastCopyText = '';
+          return;
+        }
         let items = lineDiff;
 
         if (mode === 'word') {
           // Pair each adjacent remove+add (a changed line) into a single
           // 'change' item carrying an inline word-level diff.
+          // In a block of consecutive changes, line up the 1st removed line with the 1st added line, and so on.
+          const paired = [];
+          for (let k = 0; k < lineDiff.length;) {
+            if (lineDiff[k].type === 'same') { paired.push(lineDiff[k++]); continue; }
+            const removed = [], added = [];
+            while (k < lineDiff.length && lineDiff[k].type !== 'same') {
+              (lineDiff[k].type === 'remove' ? removed : added).push(lineDiff[k++]);
+            }
+            for (let j = 0; j < Math.max(removed.length, added.length); j++) {
+              if (removed[j]) paired.push(removed[j]);
+              if (added[j]) paired.push(added[j]);
+            }
+          }
           items = [];
-          for (let k = 0; k < lineDiff.length; k++) {
-            const cur = lineDiff[k], next = lineDiff[k + 1];
+          for (let k = 0; k < paired.length; k++) {
+            const cur = paired[k], next = paired[k + 1];
             if (cur.type === 'remove' && next && next.type === 'add') {
               items.push({ type: 'change', oldItem: cur.oldItem, newItem: next.newItem, words: diffWords(cur.oldItem, next.newItem) });
               k++;
