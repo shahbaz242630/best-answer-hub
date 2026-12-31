@@ -73,12 +73,14 @@ const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
 const normalizeHtml = (buf) =>
   buf.toString('utf8').replace(/\/_astro\/[A-Za-z0-9._-]+\.(css|js)/g, '/_astro/asset.$1');
 
+export const hashHtml = (buf) => sha1(normalizeHtml(buf));
+
 // Build { url: htmlHash } for every sitemap URL whose HTML file exists.
 export function computeManifest() {
   const manifest = {};
   for (const url of urlsFromSitemap()) {
     const file = urlToFile(url);
-    if (fs.existsSync(file)) manifest[url] = sha1(normalizeHtml(fs.readFileSync(file)));
+    if (fs.existsSync(file)) manifest[url] = hashHtml(fs.readFileSync(file));
   }
   return manifest;
 }

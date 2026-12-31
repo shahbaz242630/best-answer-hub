@@ -13,6 +13,7 @@
  */
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, extname } from 'node:path';
+import { checkFiles, checkOnline } from './scripts/ci-vendor-libs.mjs';
 
 const ROOT = process.cwd();
 const DIST = join(ROOT, 'dist');
@@ -219,6 +220,19 @@ for (const d of DATA_FILES) {
   if (!existsSync(full)) continue;
   const age = NOW - statSync(full).mtimeMs;
   if (age > 180 * 24 * 60 * 60 * 1000) warn('freshness', `${d} not updated in ~${Math.round(age / (30 * 24 * 60 * 60 * 1000))} months — verify pricing is current`);
+}
+
+// ── third-party libraries copied into public/ (npm audit cannot see these) ───
+for (const m of checkFiles(ROOT)) err('libraries', m);
+// A new advisory must be loud, but must not block an unrelated PR or deploy.
+const strict = !process.env.CI || process.env.GITHUB_EVENT_NAME === 'schedule';
+try {
+  const online = await checkOnline(ROOT);
+  for (const m of online.serious) (strict ? err : warn)('libraries', m);
+  for (const m of online.minor) warn('libraries', m);
+  for (const m of online.info) info('libraries', m);
+} catch (e) {
+  (process.env.GITHUB_EVENT_NAME === 'schedule' ? err : warn)('libraries', `Could not check for vulnerable/outdated libraries (${e.message}); NOT verified this run`);
 }
 
 // ── report ──────────────────────────────────────────────────────────────────

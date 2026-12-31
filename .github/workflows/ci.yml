@@ -168,6 +168,7 @@ jobs:
       # Deploy + IndexNow baselines (content hashes). The newest cache wins;
       # with none, the copies committed in the repo are the fallback seed.
       - name: Restore deploy state
+        id: deploy-state
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -175,6 +176,12 @@ jobs:
             .indexnow-state.json
           key: deploy-state-${{ github.run_id }}
           restore-keys: deploy-state-
+
+      # GitHub drops caches after about a week unused. Without this, the first deploy after a
+      # quiet spell compares against the old committed copy and re-submits the whole site.
+      - name: Rebuild IndexNow baseline from the live site (cache expired)
+        if: steps.deploy-state.outputs.cache-matched-key == ''
+        run: node scripts/ci-live-baseline.mjs
 
       - name: Deploy plan
         run: node scripts/ci-deploy-plan.mjs

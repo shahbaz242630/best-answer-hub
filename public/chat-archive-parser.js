@@ -670,6 +670,8 @@
   }
 
   self.onmessage = function (ev) {
+    // Messages from the page that owns this worker carry no foreign origin; drop anything else.
+    if (ev.origin && ev.origin !== self.location.origin) return;
     var msg = ev.data || {};
     try {
       if (msg.type === 'load') handleLoad(msg.files || msg.file);
