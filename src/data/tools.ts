@@ -20,7 +20,7 @@ export const allTools: ToolMeta[] = [
     href: '/tools/resume-builder/',
     badge: 'Career',
     title: 'Resume Builder',
-    description: 'Build professional resumes with live preview. Export to PDF, plus an ATS-friendly Word file. Single-column templates, no signup, no watermarks.',
+    description: 'Build professional resumes with live preview. Export to ATS-friendly PDF or Word, both with real, selectable text. Single-column templates, no signup, no watermarks.',
     meta: 'PDF + ATS-safe Word • Live preview • No upload',
     keywords: 'resume builder free ats friendly pdf word download no signup professional cv maker',
   },
