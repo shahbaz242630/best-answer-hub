@@ -3,7 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import HowToSchema from '../../../components/seo/HowToSchema.astro';
 import ToolRelatedCTA from '../../../components/tools/ToolRelatedCTA.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -12,7 +12,7 @@ const faqs = [
   },
   {
     q: 'Which way do you read resistor color codes when both ends look the same?',
-    a: 'Start from the end closest to a gold or silver tolerance band, which is always the last band. If there is no obvious tolerance band, look for a wider gap between the last band and the rest. The isolated band is the tolerance. On 5-band resistors, the tolerance band is often brown (1%) or red (2%) and sits slightly apart from the value bands. The Best Answer Hub Resistor Color Code Calculator shows a visual resistor diagram that highlights the reading direction automatically.',
+    a: 'Start from the end closest to a gold or silver tolerance band, which is always the last band. If there is no obvious tolerance band, look for a wider gap between the last band and the rest. The isolated band is the tolerance. On 5-band resistors, the tolerance band is often brown (1%) or red (2%) and sits slightly apart from the value bands. The Best Answer Hub Resistor Color Code Calculator shows a visual resistor diagram with every band labeled in reading order.',
   },
   {
     q: 'What is the difference between a 4-band and a 5-band resistor?',
@@ -28,11 +28,11 @@ const faqs = [
   },
   {
     q: 'Why do Arduino tutorials always use 220 ohm resistors with LEDs?',
-    a: 'The 220 ohm value is a safe, round-number compromise that works with almost any common LED on a 5V Arduino pin. For a red LED with a 2.0V drop, 220 ohms limits current to about 14mA. For a blue LED with a 3.2V drop, it limits current to about 8mA. Both values are well below the 20mA typical rating and far below the Arduino pin\'s 40mA maximum. The Best Answer Hub LED Resistor Calculator shows the exact current for any LED color and explains why 220 ohms is the universal starting point.',
+    a: 'The 220 ohm value is a safe, round-number compromise that works with almost any common LED on a 5V Arduino pin. For a red LED with a 2.0V drop, 220 ohms limits current to about 14mA. For a blue LED with a 3.2V drop, it limits current to about 8mA. Both values are well below the 20mA typical rating and far below the Arduino pin\'s 40mA maximum. The Best Answer Hub LED Resistor Calculator shows the exact and standard resistor values, and the resulting current, for any LED color.',
   },
   {
     q: 'What happens if I don\'t use a resistor with my LED?',
-    a: 'The LED will draw excessive current, overheat, and burn out within seconds, often with a visible pop or a darkened lens. Without a current-limiting resistor, the LED acts like a near-short circuit. A 5V supply directly across a red LED can push 100mA or more through it, which is five times its rated current. The Best Answer Hub LED Resistor Calculator always warns when no resistor is selected and shows the safe current range for any LED type.',
+    a: 'The LED will draw excessive current, overheat, and burn out within seconds, often with a visible pop or a darkened lens. Without a current-limiting resistor, the LED acts like a near-short circuit. A 5V supply directly across a red LED can push 100mA or more through it, which is five times its rated current. The Best Answer Hub LED Resistor Calculator works out the resistor that keeps the current at the level you enter.',
   },
   {
     q: 'Why does my multimeter read 215 ohms on a resistor that should be 220 ohms?',
@@ -40,7 +40,7 @@ const faqs = [
   },
   {
     q: 'How do I know what wattage resistor to use?',
-    a: 'Calculate the power dissipated using P = V times I or P = I squared times R. For a 220 ohm resistor driving a red LED at 14mA on 5V, the power is 0.014 times 0.014 times 220 = 0.043 watts. A standard 1/4 watt (0.25W) resistor has plenty of headroom. For a 12V supply with a 470 ohm resistor at 25mA, the power is 0.025 times 0.025 times 470 = 0.294 watts, which exceeds a 1/4 watt rating and requires a 1/2 watt resistor. The Best Answer Hub LED Resistor Calculator computes wattage automatically and warns if your selected resistor is undersized.',
+    a: 'Calculate the power dissipated using P = V times I or P = I squared times R. For a 220 ohm resistor driving a red LED at 14mA on 5V, the power is 0.014 times 0.014 times 220 = 0.043 watts. A standard 1/4 watt (0.25W) resistor has plenty of headroom. For a 12V supply with a 470 ohm resistor at 25mA, the power is 0.025 times 0.025 times 470 = 0.294 watts, which exceeds a 1/4 watt rating and requires a 1/2 watt resistor. The Best Answer Hub LED Resistor Calculator computes wattage automatically and warns when a 1/4 watt resistor is not enough.',
   },
   {
     q: 'How do you read SMD resistor codes like 103 or 4R7?',
@@ -52,7 +52,7 @@ const faqs = [
   },
   {
     q: 'I calculated 350 ohms for my LED but my kit only has 330 and 470, so which one is safer?',
-    a: 'Always choose the next higher standard value, which is 470 ohms in this case. A higher resistor value reduces current, which makes the LED dimmer but never damages it. A lower value like 330 ohms increases current beyond your calculated safe level, which can overstress the LED or exceed your GPIO pin\'s current limit. The Best Answer Hub LED Resistor Calculator automatically rounds up to the nearest E12 or E24 standard value and shows the actual current at that resistance.',
+    a: 'Always choose the next higher standard value, which is 470 ohms in this case. A higher resistor value reduces current, which makes the LED dimmer but never damages it. A lower value like 330 ohms increases current beyond your calculated safe level, which can overstress the LED or exceed your GPIO pin\'s current limit. The Best Answer Hub LED Resistor Calculator automatically rounds up to the nearest E12 standard value and shows the actual current at that resistance.',
   },
   {
     q: 'Do I need to recalculate the resistor if I swap a red LED for a blue one?',
@@ -64,7 +64,7 @@ const faqs = [
   },
   {
     q: 'Do I need a resistor if I\'m powering an LED from a 3.3V Raspberry Pi GPIO pin?',
-    a: 'Yes, always. Even at 3.3V, a red LED with a 2.0V forward voltage will try to draw excessive current without a resistor. The calculation is (3.3 minus 2.0) divided by R. Without a resistor, R is effectively zero and current is limited only by the GPIO pin\'s internal resistance, which can still exceed the LED\'s rating and the Pi\'s 16mA per-pin maximum. A 68 ohm resistor limits current to about 19mA, which is safe for the LED but close to the Pi\'s limit. A 100 ohm resistor at 13mA is the safer choice. The Best Answer Hub LED Resistor Calculator includes a Raspberry Pi 3.3V preset with conservative current limits.',
+    a: 'Yes, always. Even at 3.3V, a red LED with a 2.0V forward voltage will try to draw excessive current without a resistor. The calculation is (3.3 minus 2.0) divided by R. Without a resistor, R is effectively zero and current is limited only by the GPIO pin\'s internal resistance, which can still exceed the LED\'s rating and the Pi\'s 16mA per-pin maximum. A 68 ohm resistor would allow about 19mA, which is over the Pi\'s per-pin limit. A 100 ohm resistor at 13mA is the safer choice. The Best Answer Hub LED Resistor Calculator includes a Raspberry Pi 3.3V preset set to 16mA, which you can lower.',
   },
 ];
 
@@ -369,7 +369,7 @@ const seo = {
         <div class="bg-bae-card border border-bae-border rounded-bae p-5">
           <div class="w-8 h-8 rounded-full bg-bae-primary text-white flex items-center justify-center text-sm font-bold mb-3">3</div>
           <h3 class="font-semibold text-bae-ink text-sm mb-2">Get instant results</h3>
-          <p class="text-sm text-bae-muted leading-relaxed">See resistance values, tolerance ranges, standard E-series recommendations, power dissipation, and wattage warnings. Everything updates instantly as you type.</p>
+          <p class="text-sm text-bae-muted leading-relaxed">See resistance values, tolerance ranges, standard E-series recommendations, power dissipation, and wattage warnings.</p>
         </div>
       </div>
     </div>
@@ -420,7 +420,7 @@ const seo = {
         <div class="bg-bae-card border border-bae-border rounded-bae p-6">
           <span class="text-xs font-semibold uppercase tracking-wider text-bae-primary">Makers & Builders</span>
           <h3 class="text-base font-semibold text-bae-ink mt-2 mb-1">Find standard resistor values from calculations</h3>
-          <p class="text-xs font-medium text-bae-primary mb-3">E12 / E24 auto-round-up</p>
+          <p class="text-xs font-medium text-bae-primary mb-3">E12 auto-round-up</p>
           <p class="text-sm text-bae-muted">When your calculation gives 347 ohms but your kit only has 330 and 470, the calculator automatically rounds up to the safe standard value and shows the exact current at that resistance. No more fried LEDs from guessing low.</p>
         </div>
       </div>
@@ -463,16 +463,16 @@ const seo = {
 
       // ===== Color Data =====
       const COLORS = [
-        { name: 'Black',  val: 0,  mult: 0,     tol: null, tcr: null, hex: '#1a1a1a' },
+        { name: 'Black',  val: 0,  mult: 0,     tol: null, tcr: 250, hex: '#1a1a1a' },
         { name: 'Brown',  val: 1,  mult: 1,     tol: 1,    tcr: 100,  hex: '#8B4513' },
         { name: 'Red',    val: 2,  mult: 2,     tol: 2,    tcr: 50,   hex: '#DC143C' },
-        { name: 'Orange', val: 3,  mult: 3,     tol: null, tcr: 15,   hex: '#FF8C00' },
-        { name: 'Yellow', val: 4,  mult: 4,     tol: null, tcr: 25,   hex: '#FFD700' },
-        { name: 'Green',  val: 5,  mult: 5,     tol: 0.5,  tcr: null, hex: '#228B22' },
+        { name: 'Orange', val: 3,  mult: 3,     tol: 0.05, tcr: 15,   hex: '#FF8C00' },
+        { name: 'Yellow', val: 4,  mult: 4,     tol: 0.02, tcr: 25,   hex: '#FFD700' },
+        { name: 'Green',  val: 5,  mult: 5,     tol: 0.5,  tcr: 20,  hex: '#228B22' },
         { name: 'Blue',   val: 6,  mult: 6,     tol: 0.25, tcr: 10,   hex: '#4169E1' },
         { name: 'Violet', val: 7,  mult: 7,     tol: 0.1,  tcr: 5,    hex: '#8A2BE2' },
-        { name: 'Gray',   val: 8,  mult: 8,     tol: 0.05, tcr: null, hex: '#808080' },
-        { name: 'White',  val: 9,  mult: 9,     tol: null, tcr: 1,    hex: '#F5F5F5' },
+        { name: 'Gray',   val: 8,  mult: 8,     tol: 0.01, tcr: 1,   hex: '#808080' },
+        { name: 'White',  val: 9,  mult: 9,     tol: null, tcr: null,  hex: '#F5F5F5' },
         { name: 'Gold',   val: null,mult: -1,    tol: 5,    tcr: null, hex: '#FFD700' },
         { name: 'Silver', val: null,mult: -2,    tol: 10,   tcr: null, hex: '#C0C0C0' },
       ];
@@ -558,7 +558,7 @@ const seo = {
             if (selectedBands[i] === idx) opt.selected = true;
 
             if (colorblind) {
-              opt.textContent = c.name + ' (' + (c.val !== null ? c.val : (c.mult !== null ? '×10^' + c.mult : (c.tol !== null ? '±' + c.tol + '%' : c.tcr + ' ppm'))) + ')';
+              opt.textContent = c.name + ' (' + ({ digit: c.val, mult: '×10^' + c.mult, tol: '±' + c.tol + '%', tcr: c.tcr + ' ppm' })[bandTypes[i]] + ')';
             } else {
               opt.textContent = c.name;
               opt.style.backgroundColor = c.hex;
@@ -567,7 +567,7 @@ const seo = {
             sel.appendChild(opt);
           });
 
-          sel.addEventListener('change', () => {
+          selectedBands[i] = parseInt(sel.value); sel.addEventListener('change', () => {
             selectedBands[i] = parseInt(sel.value);
             updateResistorVisual();
             updateResults();
@@ -621,10 +621,10 @@ const seo = {
       });
 
       function formatResistance(ohms) {
-        if (ohms >= 1000000) return (ohms / 1000000).toFixed(ohms >= 10000000 ? 1 : 2) + ' MΩ';
-        if (ohms >= 1000) return (ohms / 1000).toFixed(ohms >= 10000 ? 1 : 2) + ' kΩ';
-        if (ohms >= 1) return ohms.toFixed(ohms >= 100 ? 1 : 2) + ' Ω';
-        return ohms.toFixed(2) + ' Ω';
+        const f = (x, d) => { const s = x.toFixed(d); return Math.abs(+s - x) <= x * 1e-7 ? s : String(+x.toPrecision(5)); }; if (ohms >= 1000000) return f(ohms / 1000000, ohms >= 10000000 ? 1 : 2) + ' MΩ';
+        if (ohms >= 1000) return f(ohms / 1000, ohms >= 10000 ? 1 : 2) + ' kΩ';
+        if (ohms >= 1) return f(ohms, ohms >= 100 ? 1 : 2) + ' Ω';
+        return f(ohms, 2) + ' Ω';
       }
 
       function findNearestStandard(ohms, series) {
@@ -695,7 +695,7 @@ const seo = {
         const unit = parseFloat($('reverse-unit').value);
         const tol = parseFloat($('reverse-tolerance').value);
         if (!rawVal || rawVal <= 0) return;
-        const ohms = rawVal * unit;
+        const typed = rawVal * unit; let e3 = Math.floor(Math.log10(typed) + 1e-12) - 2, n3 = Math.round(typed / Math.pow(10, e3)); if (n3 === 1000) { n3 = 100; e3++; } const five = n3 % 10 !== 0; const ohms = Number(n3 + 'e' + e3); if ((five ? e3 : e3 + 1) < -2 || (five ? e3 : e3 + 1) > 9) { const box = $('reverse-result'); box.classList.remove('hidden'); box.innerHTML = '<div class="text-sm text-bae-ink">That value is outside the range the color code can show.</div>'; return; } if (five) { const seq = [COLORS[Math.floor(n3 / 100)], COLORS[Math.floor(n3 / 10) % 10], COLORS[n3 % 10], COLORS.find(c => c.mult === e3), COLORS.find(c => c.tol === tol)]; const box = $('reverse-result'); box.classList.remove('hidden'); box.innerHTML = '<div class="bg-bae-bg border border-bae-border rounded-bae p-4"><div class="text-sm font-semibold text-bae-ink mb-2">5-band colors for ' + formatResistance(ohms) + ' ±' + tol + '%</div><div class="flex items-center gap-1">' + seq.map(c => '<div class="w-4 h-8 rounded-sm" style="background:' + c.hex + '"></div>').join('') + '</div><div class="text-xs text-bae-muted mt-2">' + seq.map(c => c.name).join(' – ') + '</div></div>'; updateResults(); return; }
 
         // Convert to scientific notation with 2 significant digits
         let exp = Math.floor(Math.log10(ohms));
@@ -750,7 +750,7 @@ const seo = {
         r.classList.remove('hidden');
         let val, type;
 
-        if (/^\d*R\d*$/.test(code)) {
+        if (/^(?=.*\d)\d*R\d*$/.test(code)) {
           // Decimal format: 4R7 = 4.7, 10R = 10, R47 = 0.47
           val = parseFloat(code.replace('R', '.'));
           type = 'Decimal (R = decimal point)';
@@ -812,8 +812,8 @@ const seo = {
         if (!isNaN(i) && i > 0) known++;
         if (!isNaN(r) && r > 0) known++;
 
-        if (known < 2) {
-          html += '<div class="text-sm text-bae-ink">Enter at least 2 values to solve for the third.</div>';
+        if (known !== 2 || [v, i, r].some(x => x <= 0)) {
+          html += '<div class="text-sm text-bae-ink">Enter exactly two values, both above 0, and leave the third blank.</div>';
         } else {
           let sv, si, sr, p;
           if (isNaN(v)) { sv = i * r; si = i; sr = r; }
@@ -920,15 +920,15 @@ const seo = {
         html += '</div>';
 
         // Wattage warning
-        let recW = 0.125;
-        if (pDiss > 0.125) recW = 0.25;
-        if (pDiss > 0.25) recW = 0.5;
-        if (pDiss > 0.5) recW = 1;
-        if (pDiss > 1) recW = 2;
+        const recW = [0.5, 1, 2, 3, 5, 10].find(w => pDiss <= w * 0.8);
+        
+        
+        
+        
 
-        if (pDiss > recW * 0.8) {
+        if (pDiss > 0.2) {
           html += '<div class="bg-amber-50 border border-amber-200 rounded-bae-sm p-3 text-sm text-amber-800">';
-          html += '<strong>Wattage warning:</strong> This circuit dissipates ' + (pDiss * 1000).toFixed(1) + ' mW. Use at least a ' + (recW >= 1 ? recW + 'W' : (recW * 1000) + 'mW') + ' resistor for safety margin.';
+          html += '<strong>Wattage warning:</strong> This circuit dissipates ' + (pDiss * 1000).toFixed(1) + ' mW. Use ' + (recW ? 'at least a ' + recW + 'W resistor' : 'a power resistor rated well above 10W') + ' for safety margin.';
           html += '</div>';
         } else {
           html += '<div class="bg-green-50 border border-green-200 rounded-bae-sm p-3 text-sm text-green-800">';
@@ -1005,7 +1005,7 @@ const seo = {
 
         $('pdf-content').innerHTML = pdfHtml;
         const wrapper = document.createElement('div');
-        wrapper.style.width = '210mm';
+        wrapper.style.width = '194mm';
         wrapper.style.boxSizing = 'border-box';
         wrapper.style.margin = '0';
         const report = $('print-report').cloneNode(true);

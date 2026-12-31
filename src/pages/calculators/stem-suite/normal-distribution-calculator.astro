@@ -5,7 +5,7 @@ import ToolHowItWorks from '../../../components/tools/ToolHowItWorks.astro';
 import ToolRelatedCTA from '../../../components/tools/ToolRelatedCTA.astro';
 import HowToSchema from '../../../components/seo/HowToSchema.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: 'What percentile is a z-score of 1.25?',
-    a: 'A z-score of 1.25 corresponds to approximately the 89.43rd percentile, meaning about 89.43% of values in a standard normal distribution fall below this point. You can verify this by looking up 1.25 in the standard normal table, which gives Φ(1.25) = 0.8944. The Best Answer Hub Normal Distribution Calculator gives the exact value to six decimal places (0.894350) and shows the corresponding percentile, the area shaded on the bell curve, and the complementary right-tail probability. For quick reference, z = 0 is the 50th percentile, z = 1 is about the 84th, and z = 2 is about the 97.5th.',
+    a: 'A z-score of 1.25 corresponds to approximately the 89.44th percentile, meaning about 89.44% of values in a standard normal distribution fall below this point. You can verify this by looking up 1.25 in the standard normal table, which gives Φ(1.25) = 0.8944. The Best Answer Hub Normal Distribution Calculator gives the exact value to six decimal places (0.894350) and shows the corresponding percentile, the area shaded on the bell curve, and the complementary right-tail probability. For quick reference, z = 0 is the 50th percentile, z = 1 is about the 84th, and z = 2 is about the 97.7th.',
   },
   {
     q: 'Do I use population standard deviation or sample standard deviation?',
@@ -54,7 +54,7 @@ const faqs = [
   },
   {
     q: 'What z-score corresponds to a 95% confidence level?',
-    a: 'For a 95% confidence level, the critical z-scores are negative 1.96 and positive 1.96 for a two-tailed test, and 1.645 for a one-tailed test. These come from the standard normal table: Φ(1.96) = 0.9750, leaving 2.5% in each tail. The Best Answer Hub Normal Distribution Calculator displays these critical values in the Empirical Rule section and can compute any critical z-score: enter your confidence level in the Reverse Solve mode and the tool returns the exact z-value. For reference, 90% confidence uses 1.645, 95% uses 1.96, 99% uses 2.576, and 99.9% uses 3.291.',
+    a: 'For a 95% confidence level, the critical z-scores are negative 1.96 and positive 1.96 for a two-tailed test, and 1.645 for a one-tailed test. These come from the standard normal table: Φ(1.96) = 0.9750, leaving 2.5% in each tail. The Best Answer Hub Normal Distribution Calculator can compute any critical z-score in Reverse Solve mode: with mean 0 and standard deviation 1, enter 97.5 for a two-tailed 95% level (2.5% in each tail) or 95 for a one-tailed 95% level. For reference, 90% confidence uses 1.645, 95% uses 1.96, 99% uses 2.576, and 99.9% uses 3.291.',
   },
   {
     q: 'How do I compare scores from two different exams using z-scores?',
@@ -205,7 +205,7 @@ const seo = {
               <div class="mb-4">
                 <label class="text-sm font-semibold text-bae-ink block mb-1.5">Critical Value (x)</label>
                 <input type="number" id="twotail-x" step="any" class="w-full text-sm border border-bae-border rounded-bae-sm px-3 py-2 bg-white focus:outline-none focus:border-bae-primary" />
-                <p class="text-xs text-bae-muted mt-1">P(-x &lt; X &lt; x): middle area for hypothesis testing</p>
+                <p class="text-xs text-bae-muted mt-1">Middle area within |x − μ| of the mean. With μ = 0 this is P(-x &lt; X &lt; x).</p>
               </div>
             </div>
 
@@ -296,7 +296,7 @@ const seo = {
           <span class="text-xs font-semibold uppercase tracking-wider text-bae-primary">Psychology Researchers</span>
           <h3 class="text-base font-semibold text-bae-ink mt-2 mb-1">Convert test scores to percentiles</h3>
           <p class="text-xs font-medium text-bae-primary mb-3">IQ • Standardized tests • Percentile rank</p>
-          <p class="text-sm text-bae-muted">Enter mean 100 and standard deviation 15 for Wechsler IQ scores, or mean 100 and SD 16 for Stanford-Binet. Reverse Solve mode converts any percentile to the exact raw score, z-score, and position on the bell curve for clinical reporting.</p>
+          <p class="text-sm text-bae-muted">Enter mean 100 and standard deviation 15 for Wechsler and Stanford-Binet Fifth Edition IQ scores (some older Stanford-Binet editions used SD 16). Reverse Solve mode converts any percentile to the exact raw score, z-score, and position on the bell curve for clinical reporting.</p>
         </div>
       </div>
     </div>
@@ -410,7 +410,7 @@ const seo = {
             const x = zx(z);
             lines += '<line x1="' + x + '" y1="' + padTop + '" x2="' + x + '" y2="' + (padTop + graphH) + '" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4,3"/>';
             const xLabel = round4(mu + z * sigma);
-            lines += '<text x="' + x + '" y="' + (padTop + graphH + 16) + '" text-anchor="middle" font-size="10" fill="#fff" fill-opacity="0.7">x=' + xLabel + '</text>';
+            lines += '<text x="' + x + '" y="' + (padTop + graphH + 16) + '" text-anchor="middle" font-size="10" fill="#fff" fill-opacity="0.7">x=' + round4(mu + z * getEffectiveSigma()) + '</text>';
             lines += '<text x="' + x + '" y="' + (padTop + graphH + 28) + '" text-anchor="middle" font-size="9" fill="#6366f1">z=' + round4(z) + '</text>';
           });
         }
@@ -480,7 +480,7 @@ const seo = {
         const sigmaEff = getEffectiveSigma();
         const mode = document.querySelector('.mode-btn.active')?.dataset.mode || 'left';
 
-        if (sigmaEff <= 0) { showError('Standard deviation must be greater than 0.'); return; }
+        if (sigmaEff <= 0 || parseFloat($('sigma-input').value) === 0) { showError('Standard deviation must be greater than 0.'); return; }
 
         let result = { mode, mu, sigma: parseFloat($('sigma-input').value) || 1, sigmaEff, n: parseInt($('n-input').value, 10) || null };
 
@@ -503,7 +503,7 @@ const seo = {
             if (isNaN(a) || isNaN(b)) { showError('Enter valid lower and upper bounds.'); return; }
             const za = calcZ(a, mu, sigmaEff);
             const zb = calcZ(b, mu, sigmaEff);
-            const prob = normalCDF(zb) - normalCDF(za);
+            if (a > b) { showError('The lower bound must not be greater than the upper bound.'); return; } const prob = normalCDF(zb) - normalCDF(za);
             result = { ...result, a, b, za, zb, prob, comp: 1 - prob };
           } else if (mode === 'outside') {
             const a = parseFloat($('outside-a').value);
@@ -511,7 +511,7 @@ const seo = {
             if (isNaN(a) || isNaN(b)) { showError('Enter valid lower and upper bounds.'); return; }
             const za = calcZ(a, mu, sigmaEff);
             const zb = calcZ(b, mu, sigmaEff);
-            const prob = normalCDF(za) + (1 - normalCDF(zb));
+            if (a > b) { showError('The lower bound must not be greater than the upper bound.'); return; } const prob = normalCDF(za) + (1 - normalCDF(zb));
             result = { ...result, a, b, za, zb, prob, comp: 1 - prob };
           } else if (mode === 'twotail') {
             const x = parseFloat($('twotail-x').value);
@@ -573,7 +573,7 @@ const seo = {
           html += '<div class="grid grid-cols-2 gap-2 text-xs"><div class="text-white/50">Z lower</div><div class="font-mono text-white/90">' + round4(r.za) + '</div><div class="text-white/50">Z upper</div><div class="font-mono text-white/90">' + round4(r.zb) + '</div><div class="text-white/50">Complement</div><div class="font-mono text-white/90">' + fmtPct(r.comp) + '</div></div>';
         } else if (r.mode === 'twotail') {
           html += '<div class="text-3xl font-bold font-serif text-bae-primary mb-1">' + fmtPct(r.prob) + '</div>';
-          html += '<div class="text-sm text-white/70 mb-2">P(-' + round4(r.x) + ' &lt; X &lt; ' + round4(r.x) + ')</div>';
+          html += '<div class="text-sm text-white/70 mb-2">P(' + round4(r.mu - Math.abs(r.x - r.mu)) + ' &lt; X &lt; ' + round4(r.mu + Math.abs(r.x - r.mu)) + ')</div>';
           html += '<div class="grid grid-cols-2 gap-2 text-xs"><div class="text-white/50">Z critical</div><div class="font-mono text-white/90">±' + round4(r.z) + '</div><div class="text-white/50">Complement</div><div class="font-mono text-white/90">' + fmtPct(r.comp) + '</div></div>';
         } else if (r.mode === 'reverse') {
           html += '<div class="text-3xl font-bold font-serif text-bae-primary mb-1">' + round4(r.x) + '</div>';
@@ -623,7 +623,7 @@ const seo = {
           } else if (r.mode === 'twotail') {
             html += '<div class="text-white/70">1. z = |' + round4(r.x) + ' - ' + round4(r.mu) + '| / ' + round4(r.sigmaEff) + ' = ' + round4(r.z) + '</div>';
             html += '<div class="text-white/70">2. Φ(' + round4(r.z) + ') - Φ(-' + round4(r.z) + ') = ' + round6(normalCDF(r.z)) + ' - ' + round6(normalCDF(-r.z)) + ' = ' + round6(r.prob) + '</div>';
-            html += '<div class="text-white/70">3. Result: P(-' + round4(r.x) + ' &lt; X &lt; ' + round4(r.x) + ') = ' + fmtPct(r.prob) + '</div>';
+            html += '<div class="text-white/70">3. Result: P(' + round4(r.mu - Math.abs(r.x - r.mu)) + ' &lt; X &lt; ' + round4(r.mu + Math.abs(r.x - r.mu)) + ') = ' + fmtPct(r.prob) + '</div>';
           } else if (r.mode === 'reverse') {
             html += '<div class="text-white/70">1. Look up z for percentile ' + r.p + '%: z = ' + round4(r.z) + '</div>';
             html += '<div class="text-white/70">2. Convert to raw score: x = μ + z × σ = ' + round4(r.mu) + ' + ' + round4(r.z) + ' × ' + round4(r.sigmaEff) + ' = ' + round4(r.x) + '</div>';
@@ -688,7 +688,7 @@ const seo = {
             const x = zx(z);
             lines += '<line x1="' + x + '" y1="' + padTop + '" x2="' + x + '" y2="' + (padTop + graphH) + '" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4,3"/>';
             const xLabel = round4(mu + z * sigma);
-            lines += '<text x="' + x + '" y="' + (padTop + graphH + 16) + '" text-anchor="middle" font-size="10" fill="#666">x=' + xLabel + '</text>';
+            lines += '<text x="' + x + '" y="' + (padTop + graphH + 16) + '" text-anchor="middle" font-size="10" fill="#666">x=' + round4(mu + z * getEffectiveSigma()) + '</text>';
             lines += '<text x="' + x + '" y="' + (padTop + graphH + 28) + '" text-anchor="middle" font-size="9" fill="#6366f1">z=' + round4(z) + '</text>';
           });
         }
@@ -767,7 +767,7 @@ const seo = {
         } else if (r.mode === 'outside') {
           pdfHtml += '<tr style="border-bottom:1px solid #eee;"><td style="padding:3px 8px 3px 0;">P(X &lt; ' + round4(r.a) + ' or X &gt; ' + round4(r.b) + ')</td><td style="padding:3px 0;font-weight:bold;color:#6366f1;">' + fmtPct(r.prob) + '</td></tr>';
         } else if (r.mode === 'twotail') {
-          pdfHtml += '<tr style="border-bottom:1px solid #eee;"><td style="padding:3px 8px 3px 0;">P(-' + round4(r.x) + ' &lt; X &lt; ' + round4(r.x) + ')</td><td style="padding:3px 0;font-weight:bold;color:#6366f1;">' + fmtPct(r.prob) + '</td></tr>';
+          pdfHtml += '<tr style="border-bottom:1px solid #eee;"><td style="padding:3px 8px 3px 0;">P(' + round4(r.mu - Math.abs(r.x - r.mu)) + ' &lt; X &lt; ' + round4(r.mu + Math.abs(r.x - r.mu)) + ')</td><td style="padding:3px 0;font-weight:bold;color:#6366f1;">' + fmtPct(r.prob) + '</td></tr>';
           pdfHtml += '<tr style="border-bottom:1px solid #eee;"><td style="padding:3px 8px 3px 0;">Z critical</td><td style="padding:3px 0;font-family:monospace;">±' + round4(r.z) + '</td></tr>';
         } else if (r.mode === 'reverse') {
           pdfHtml += '<tr style="border-bottom:1px solid #eee;"><td style="padding:3px 8px 3px 0;">Percentile</td><td style="padding:3px 0;font-weight:bold;color:#6366f1;">' + r.p + 'th</td></tr>';

@@ -5,7 +5,7 @@ import ToolHowItWorks from '../../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../../components/tools/ToolFAQ.astro';
 import ToolRelatedCTA from '../../../components/tools/ToolRelatedCTA.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: 'My t-test gives p = 0.052: is that significant or not?',
-    a: 'At the conventional 0.05 significance level, a p-value of 0.052 is technically not statistically significant because it exceeds the threshold. However, this is a borderline result that deserves attention. The Best Answer Hub T-Test Calculator flags values between 0.05 and 0.10 as marginal and recommends reporting the exact p-value rather than rounding to "not significant." Many statisticians suggest treating such results as suggestive evidence worthy of replication.',
+    a: 'At the conventional 0.05 significance level, a p-value of 0.052 is technically not statistically significant because it exceeds the threshold. However, this is a borderline result that deserves attention. The Best Answer Hub T-Test Calculator flags results that land just above the chosen alpha as borderline and always shows the p-value, so you can report the figure itself rather than only "not significant." Many statisticians suggest treating such results as suggestive evidence worthy of replication.',
   },
   {
     q: 'What are degrees of freedom and why do they matter in a t-test?',
@@ -58,11 +58,11 @@ const faqs = [
   },
   {
     q: 'Why does my t-test give a different p-value than Excel or SPSS?',
-    a: 'Small differences usually arise from whether the software uses Welch\'s correction, how it handles ties, or floating-point precision in the cumulative distribution function. Excel\'s T.TEST function defaults to Welch\'s for unequal variances, while older versions of SPSS default to Student\'s pooled method. The Best Answer Hub T-Test Calculator uses precise numerical integration for the t-distribution cumulative density function, accurate to at least four decimal places, and clearly states which formula was applied.',
+    a: 'Small differences usually arise from whether the software uses Welch\'s correction, how it handles ties, or floating-point precision in the cumulative distribution function. Excel\'s T.TEST function has no default: its required type argument picks paired (1), equal-variance (2), or unequal-variance Welch (3), so check which one was used. The Best Answer Hub T-Test Calculator uses precise numerical integration for the t-distribution cumulative density function, accurate to at least four decimal places, and clearly states which formula was applied.',
   },
   {
     q: 'What is statistical power, and does my sample size matter for a t-test?',
-    a: 'Statistical power is the probability that a t-test will correctly detect a real effect when one exists. Larger samples increase power and produce narrower confidence intervals. A common rule of thumb is that 20 to 30 participants per group provides adequate power for medium effect sizes at the 0.05 level. The Best Answer Hub T-Test Calculator displays the sample size alongside every result as a reminder that very small samples may lack the sensitivity to detect meaningful differences.',
+    a: 'Statistical power is the probability that a t-test will correctly detect a real effect when one exists. Larger samples increase power and produce narrower confidence intervals. For a two-tailed independent t-test at the 0.05 level, detecting a medium effect (Cohen\'s d = 0.5) with 80% power takes about 64 participants per group. The Best Answer Hub T-Test Calculator displays the sample size alongside every result as a reminder that very small samples may lack the sensitivity to detect meaningful differences.',
   },
   {
     q: 'Is the Best Answer Hub T-Test Calculator free and private?',
@@ -340,8 +340,8 @@ const seo = {
             <p class="text-sm text-bae-muted mb-2">x̄₁=105, x̄₂=98, s₁=12, s₂=14, n₁=30, n₂=28</p>
             <div class="space-y-1 text-sm text-bae-muted">
               <p>1. s_p² = [(29×144)+(27×196)]/56 = <span class="font-mono text-bae-ink">169.07</span></p>
-              <p>2. SE = √(169.07 × 0.0690) = <span class="font-mono text-bae-ink">3.414</span></p>
-              <p>3. t = (105 − 98) / 3.414 = <span class="font-mono text-bae-ink">2.050</span></p>
+              <p>2. SE = √(169.07 × 0.06905) = <span class="font-mono text-bae-ink">3.417</span></p>
+              <p>3. t = (105 − 98) / 3.417 = <span class="font-mono text-bae-ink">2.049</span></p>
               <p>4. df = 56, p = <span class="font-mono text-bae-ink">0.0452</span> (significant)</p>
             </div>
           </div>
@@ -358,7 +358,7 @@ const seo = {
             <p class="text-sm text-bae-muted mb-2">d̄ = 4.5, s_d = 6.2, n = 20</p>
             <div class="space-y-1 text-sm text-bae-muted">
               <p>1. SE = 6.2 / √20 = <span class="font-mono text-bae-ink">1.386</span></p>
-              <p>2. t = 4.5 / 1.386 = <span class="font-mono text-bae-ink">3.247</span></p>
+              <p>2. t = 4.5 / 1.3864 = <span class="font-mono text-bae-ink">3.246</span></p>
               <p>3. df = 20 − 1 = <span class="font-mono text-bae-ink">19</span></p>
               <p>4. Two-tailed p = <span class="font-mono text-bae-ink">0.0043</span> (significant)</p>
             </div>
@@ -579,7 +579,7 @@ const seo = {
 
       // ── t-distribution CDF ──
       function tCDF(t, df) {
-        if (df > 100) {
+        if (df > 1e6) {
           const b1 = 0.319381530, b2 = -0.356563782, b3 = 1.781477937;
           const b4 = -1.821255978, b5 = 1.330274429, p = 0.2316419, c = 0.39894228;
           const z = t;
@@ -937,7 +937,7 @@ const seo = {
           const n2 = parseFloat($('input-ind-n2').value);
           if (isNaN(m1) || isNaN(m2) || isNaN(s1) || isNaN(s2) || isNaN(n1) || isNaN(n2) || s1 <= 0 || s2 <= 0 || n1 < 2 || n2 < 2) { showEmpty(); return; }
 
-          if (currentVar === 'student') {
+          if (n1 < 10 || n2 < 10) { warning = 'At least one group is very small (n < 10). The t-test assumes approximately normal data, which matters most with small samples. Consider the Mann-Whitney U test if normality is in doubt.'; } if (currentVar === 'student') {
             const pooledVar = ((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2);
             const se = Math.sqrt(pooledVar * (1 / n1 + 1 / n2));
             tStat = (m1 - m2) / se;
@@ -1120,7 +1120,7 @@ const seo = {
         btn.disabled = true;
 
         const wrapper = document.createElement('div');
-        wrapper.style.width = '210mm';
+        wrapper.style.width = '194mm';
         wrapper.style.boxSizing = 'border-box';
         wrapper.style.margin = '0';
 
@@ -1203,7 +1203,7 @@ const seo = {
         } else if (alpha) {
           const a = parseFloat(alpha);
           if ([0.10, 0.05, 0.01, 0.001].includes(a)) {
-            updateAlpha(a.toString());
+            updateAlpha(a === 0.1 ? '0.10' : a.toString());
           } else {
             updateAlpha('custom');
             $('input-custom-alpha').value = a;

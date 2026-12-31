@@ -5,7 +5,7 @@ import ToolHowItWorks from '../../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../../components/tools/ToolFAQ.astro';
 import ToolRelatedCTA from '../../../components/tools/ToolRelatedCTA.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -352,9 +352,9 @@ const seo = {
         <div class="group bg-bae-card/60 border border-bae-border/60 rounded-bae p-5 text-inherit cursor-not-allowed">
           <div class="flex items-center justify-between mb-2">
             <span class="text-xs font-semibold uppercase tracking-wider text-bae-muted">Academic</span>
-            <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-bae-border/40 text-bae-muted">Coming Soon</span>
+            <span aria-hidden="true">🔬</span>
           </div>
-          <h3 class="text-sm font-semibold text-bae-ink/70 mb-1">T-Test Calculator</h3>
+          <h3 class="text-sm font-semibold text-bae-ink mb-1"><a href="/calculators/statistics-suite/t-test-calculator/" class="hover:text-bae-primary">T-Test Calculator</a></h3>
           <p class="text-xs text-bae-muted/70">One-sample, independent, and paired t-tests.</p>
         </div>
       </div>
@@ -574,7 +574,7 @@ const seo = {
         const sdType = document.querySelector('input[name="sd-type"]:checked').value;
         const sigmaLabel = sdType === 'population' ? 'σ' : 's';
 
-        if (isNaN(x) || isNaN(mu) || isNaN(sigma) || sigma === 0) {
+        if (isNaN(x) || isNaN(mu) || isNaN(sigma) || sigma === 0 || (currentMode === 'sd' ? (x - mu) / sigma <= 0 : sigma < 0) || (currentMode === 'zscore' && useSampleMean && !(parseInt($('input-n').value) >= 1))) {
           $('empty-state').style.display = 'block';
           $('result-card').style.display = 'none';
           $('bell-curve-card').style.display = 'none';
@@ -685,7 +685,7 @@ const seo = {
         btn.disabled = true;
 
         const wrapper = document.createElement('div');
-        wrapper.style.width = '210mm';
+        wrapper.style.width = '194mm';
         wrapper.style.boxSizing = 'border-box';
         wrapper.style.margin = '0';
 
@@ -701,7 +701,7 @@ const seo = {
             filename: 'z-score-report.pdf',
             image: { type: 'jpeg', quality: 0.95 },
             html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0 },
-            pagebreak: { mode: ['css', 'legacy'], avoid: 'p, li, div, h1, h2, h3, h4, h5, h6, ul, tr, td, table' },
+            pagebreak: { mode: ['css', 'legacy'], avoid: 'p, li, .bg-gray-50, h1, h2, h3, h4, h5, h6, ul, tr, td, table' },
             jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
           }).from(wrapper).save();
         } catch (err) {
@@ -721,7 +721,7 @@ const seo = {
         url.searchParams.set('mu', $('input-mu').value);
         url.searchParams.set('s', $('input-sigma').value);
         const sdType = document.querySelector('input[name="sd-type"]:checked').value;
-        url.searchParams.set('sd', sdType);
+        url.searchParams.set('sd', sdType); if (currentMode === 'zscore' && $('use-sample-mean').checked) url.searchParams.set('n', $('input-n').value); else url.searchParams.delete('n');
         window.history.replaceState({}, '', url);
       }
 
@@ -733,7 +733,7 @@ const seo = {
         }
         if (url.searchParams.has('x')) $('input-x').value = url.searchParams.get('x');
         if (url.searchParams.has('mu')) $('input-mu').value = url.searchParams.get('mu');
-        if (url.searchParams.has('s')) $('input-sigma').value = url.searchParams.get('s');
+        if (url.searchParams.has('s')) $('input-sigma').value = url.searchParams.get('s'); if (url.searchParams.has('n')) { $('input-n').value = url.searchParams.get('n'); $('use-sample-mean').checked = true; $('sample-size-input-wrapper').classList.remove('hidden'); }
         const sd = url.searchParams.get('sd');
         if (sd) {
           document.querySelectorAll('input[name="sd-type"]').forEach(r => r.checked = r.value === sd);
