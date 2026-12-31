@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'Do cover letters go through ATS systems, and do I need to include keywords?',
-    a: 'Often, yes. Many employers\' applicant tracking systems scan cover letters for keywords alongside resumes, so it is safest to assume yours will be parsed. Upload the Word file to application portals: the PDF is an image of the page without selectable text. Mirror exact phrases from the job posting in your cover letter, not synonyms. Include both the acronym and the full form (e.g., "Search Engine Optimisation (SEO)"). Weave keywords naturally into achievement sentences. Keyword stuffing boosts your ATS score but kills human readability once the letter is seen. Use the <a href="/tools/job-keyword-matcher/">Best Answer Hub Job Keyword Matcher</a> to identify which keywords from a job description are missing from your cover letter before you submit.',
+    a: 'Often, yes. Many employers\' applicant tracking systems scan cover letters for keywords alongside resumes, so it is safest to assume yours will be parsed. The PDF and Word files made here both contain real, selectable text, so upload whichever format the posting asks for. Mirror exact phrases from the job posting in your cover letter, not synonyms. Include both the acronym and the full form (e.g., "Search Engine Optimisation (SEO)"). Weave keywords naturally into achievement sentences. Keyword stuffing boosts your ATS score but kills human readability once the letter is seen. Use the <a href="/tools/job-keyword-matcher/">Best Answer Hub Job Keyword Matcher</a> to identify which keywords from a job description are missing from your cover letter before you submit.',
   },
   {
     q: 'How do I write a cover letter when I have no work experience at all?',
@@ -211,6 +211,7 @@ const seo = {
               Download Word
             </button>
           </div>
+          <p id="pdf-note" class="hidden text-xs text-bae-muted leading-relaxed" role="status"></p>
           <div class="flex flex-wrap gap-3">
             <button type="button" id="export-json" class="text-xs font-medium text-bae-primary hover:text-bae-accent transition-colors">Export JSON</button>
             <button type="button" id="import-json-btn" class="text-xs font-medium text-bae-primary hover:text-bae-accent transition-colors">Import JSON</button>
@@ -289,7 +290,7 @@ const seo = {
     </div>
   </section>
 
-  <script src="/html2pdf.bundle.min.js" is:inline></script>
+  <script src="/js/career-pdf.js?v=1" is:inline></script>
   <script src="/docx.iife.js" is:inline></script>
 
   <script is:inline>
@@ -648,30 +649,27 @@ const seo = {
         btn.textContent = 'Generating PDF...';
         btn.disabled = true;
 
-        const clone = content.cloneNode(true);
-        clone.removeAttribute('id');
-        clone.style.maxWidth = 'none';
-        clone.style.width = '210mm';
-        clone.style.margin = '0';
-        clone.style.boxSizing = 'border-box';
-        document.body.appendChild(clone);
-
-        const opt = {
-          margin: [8, 0, 8, 0],
-          filename: 'cover-letter.pdf',
-          image: { type: 'jpeg', quality: 0.95 },
-          html2canvas: { scale: 2, useCORS: true, logging: false, scrollX: 0, scrollY: 0 },
-          jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-          pagebreak: { mode: ['css', 'legacy'], avoid: 'p, li, div, h1, h2, h3, h4, h5, h6, ul' }
-        };
+        const note = document.getElementById('pdf-note');
+        note.classList.add('hidden');
 
         try {
-          await html2pdf().set(opt).from(clone).save();
+          const y = data.yourInfo;
+          const r = data.recipient;
+          const letter = {
+            sender: [y.name, y.title].filter(Boolean).join(', '),
+            email: y.email, phone: y.phone, address: y.address, linkedin: y.linkedin,
+            date: formatDate(data.date),
+            to: [r.name, r.title].filter(Boolean).join(', '),
+            company: r.company, companyAddress: r.address,
+            subject: data.subject, salutation: getSalutation(), body: data.body,
+            closing: getClosing(), signature: data.signature,
+          };
+          note.textContent = await CareerPdf.download(() => CareerPdf.coverLetter(letter), content, 'cover-letter.pdf');
+          note.classList.toggle('hidden', !note.textContent);
         } catch (err) {
           console.error(err);
           alert('PDF generation failed. Please try again.');
         } finally {
-          if (clone.parentNode) document.body.removeChild(clone);
           btn.textContent = 'Download PDF';
           btn.disabled = false;
         }

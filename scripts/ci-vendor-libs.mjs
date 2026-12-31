@@ -25,6 +25,7 @@ export const LIBS = [
   { file: 'purify.min.js', pkg: 'dompurify', version: '3.5.2', sha256: '4393b00a2550753ce7ea2b54034f88d9a0759242af9d28c4315823ee52aaf4f9' },
   { file: 'html2pdf.bundle.min.js', pkg: 'html2pdf.js', version: '0.14.0', sha256: 'c8766e0a38725ec951a6a3b9a7131e3cd2657913d1e31f59b8af66a2504ea7b3',
     bundles: { jspdf: '4.2.1', dompurify: '3.5.2', html2canvas: '1.0.0' } }, // built by ci-vendor-html2pdf.mjs
+  { file: 'jspdf.umd.min.js', pkg: 'jspdf', version: '4.2.1', sha256: 'e6551fcdc32f09d6853b2c5126d18d01d9447e0da618a41a11ebeee0f6c20d54' }, // loaded by js/career-pdf.js
   { file: 'mammoth.browser.min.js', pkg: 'mammoth', version: '1.13.1', sha256: '766d130ab1feed41391ca340ac880f04452688d435d696859b9e2f5c8bbbc10e' },
   { file: 'pdf.min.js', pkg: 'pdfjs-dist', version: '3.11.174', sha256: '5b5799e6f8c680663207ac5b42ee14eed2a406fa7af48f50c154f0c0b1566946',
     accepted: { 'GHSA-wgrm-67xf-hhpq': 'every getDocument call sets isEvalSupported: false (the documented workaround, enforced below) and the CSP has no unsafe-eval' } },
@@ -48,7 +49,7 @@ export const LIBS = [
 ];
 
 // Our own scripts in public/: not third-party, so no version to track.
-export const OWN = ['chat-archive-parser.js', 'js/markdown-editor.js'];
+export const OWN = ['chat-archive-parser.js', 'js/markdown-editor.js', 'js/career-pdf.js'];
 
 const SERIOUS = new Set(['high', 'critical']);
 const walk = (dir) => readdirSync(dir, { withFileTypes: true })
