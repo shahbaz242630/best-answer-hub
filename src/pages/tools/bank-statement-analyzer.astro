@@ -5,16 +5,16 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-07-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
     q: 'What is the Best Answer Hub Bank Statement Analyzer?',
-    a: 'The Best Answer Hub Bank Statement Analyzer is a free browser-based tool that turns bank and credit card statements (PDF or CSV) into a categorized spending breakdown plus a list of recurring charges and subscriptions — including ones long forgotten. Everything runs on your device: no upload, no signup, and no bank login. Updated July 2026.',
+    a: 'The Best Answer Hub Bank Statement Analyzer is a free browser-based tool that turns bank and credit card statements (PDF or CSV) into a categorized spending breakdown plus a list of recurring charges and subscriptions — including ones long forgotten. Everything runs on your device: no upload, no signup, and no bank login. Updated December 2026.',
   },
   {
     q: 'Does this tool upload my bank statement or see my spending?',
-    a: 'No. The analysis runs entirely in your browser, so the statement never leaves your device, is never stored anywhere, and is never seen by anyone. You can verify it: open your browser\'s Network tab while analyzing and no file data is sent — the tool even keeps working with the internet disconnected. Bank statements are among the most sensitive documents there are, and this design removes the trust question entirely.',
+    a: 'No. The analysis runs entirely in your browser, so the statement never leaves your device, is never stored anywhere, and is never seen by anyone. You can verify it: open your browser\'s Network tab while analyzing and no file data is sent — after the first PDF, the tool even keeps working with the internet disconnected. Bank statements are among the most sensitive documents there are, and this design removes the trust question entirely.',
   },
   {
     q: 'How do I find subscriptions I forgot I\'m paying for?',
@@ -50,7 +50,7 @@ const faqs = [
   },
   {
     q: 'Can it catch duplicate subscriptions or a price increase?',
-    a: 'Yes on both. Duplicate services show up as separate recurring entries for the same merchant — a common surprise when an old autopay was never switched off. For price creep, the Best Answer Hub Bank Statement Analyzer follows a subscription through a price change and always shows the latest amount charged, so a quiet increase becomes visible instead of hiding inside an average.',
+    a: 'Yes on both. Two plans with the same merchant are grouped into one entry that charges more often than expected, for example a monthly service listed as every 2 weeks, which is the sign of an old autopay that was never switched off. For price creep, the Best Answer Hub Bank Statement Analyzer follows a subscription through a price change and always shows the latest amount charged, so a quiet increase becomes visible instead of hiding inside an average.',
   },
   {
     q: 'How accurate is the categorization?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Free bank statement analyzer. Drop PDF or CSV statements to see categorized spending and every recurring subscription. 100% in your browser, no upload.',
   url: '/tools/bank-statement-analyzer/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-07-13T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -128,7 +128,7 @@ const seo = {
           <button type="button" id="analyze-btn" class="w-full bg-bae-primary text-white text-sm font-semibold py-3 rounded-bae-sm hover:bg-bae-accent transition-colors">
             Analyze Statements
           </button>
-          <p class="text-[11px] text-bae-muted mt-2 text-center">Everything runs locally — you can even go offline first.</p>
+          <p class="text-[11px] text-bae-muted mt-2 text-center">Everything runs locally in your browser. Nothing is uploaded.</p>
         </div>
 
         <!-- Progress -->
@@ -366,6 +366,7 @@ const CC_CLOSING_RES = [
   { re: /(?<!\/)(?:statement )?closing date:?\s+(\d{1,2})\/\d{1,2}\/(\d{2,4})/i, kind: 'mdy' },
   { re: /statement date:?\s+\d{1,2}\s+([A-Za-z]{3,9})\.?\s+(\d{4})/i, kind: 'dmy-name' },
   { re: /\bfrom\s+\d{1,2}\s+[A-Za-z]{3,9}\.?\s*\d{2,4}\s+to\s+\d{1,2}\s+([A-Za-z]{3,9})\.?\s*(\d{2,4})/i, kind: 'dmy-name' },
+  { re: /(?:\b(?:through|thru|to|closing date):?|\d{4}\s*[-–])\s*([A-Za-z]{3,9})\.?\s+\d{1,2},?\s+(\d{4})/i, kind: 'dmy-name' },
 ];
 const CC_NOISE_RE = /^(credit card statement|together we thrive|details of your transactions|transaction date\b|page \d+|to view your|opening balance|closing balance)/i;
 function ccIsDate(s) {
@@ -416,6 +417,11 @@ function ccApplyYear(dateStr, closing) {
     const mo = parseInt(m[1], 10);
     const yr = mo > closing.month ? closing.year - 1 : closing.year;
     return dateStr + '/' + yr;
+  }
+  m = dateStr.match(/^([A-Za-z]{3,9})\.?\s+(\d{1,2})$/);
+  if (m) {
+    const mo = CC_MONTHS[m[1].slice(0, 3).toLowerCase()];
+    return mo ? dateStr + ', ' + (mo > closing.month ? closing.year - 1 : closing.year) : dateStr;
   }
   m = dateStr.match(/^(\d{1,2})\s+([A-Za-z]{3,9})\.?$/);
   if (m) {
@@ -638,6 +644,7 @@ const AN_KW = [
   ['CREDIT CARD PAYMENT', 'Cash & Transfers'], ['CC PAYMENT', 'Cash & Transfers'], ['AUTOPAY PAYMENT', 'Cash & Transfers'],
   ['PAYMENT RECEIVED', 'Cash & Transfers'], ['ONLINE PAYMENT', 'Cash & Transfers'], ['PAYMENT THANK YOU', 'Cash & Transfers'],
   ['LOAN PAYMENT', 'Cash & Transfers'], ['MORTGAGE', 'Cash & Transfers'],
+  ['T-MOBILE', 'Telecom & Utilities'], ['VIRGIN MOBILE', 'Telecom & Utilities'], ['APPLE STORE', 'Shopping'], ['LULU EXCHANGE', 'Cash & Transfers'],
   // — groceries —
   ['WALMART', 'Groceries'], ['WAL-MART', 'Groceries'], ['KROGER', 'Groceries'], ['ALDI', 'Groceries'],
   ['COSTCO', 'Groceries'], ['SAFEWAY', 'Groceries'], ['PUBLIX', 'Groceries'], ['WEGMANS', 'Groceries'],
@@ -689,7 +696,7 @@ const AN_KW = [
   ['CATERING', 'Dining & Delivery'],
   // — telecom & utilities —
   ['VERIZON', 'Telecom & Utilities'], ['VZWRLSS', 'Telecom & Utilities'], ['AT&T', 'Telecom & Utilities'],
-  ['T-MOBILE', 'Telecom & Utilities'], ['TMOBILE', 'Telecom & Utilities'], ['COMCAST', 'Telecom & Utilities'],
+  ['TMOBILE', 'Telecom & Utilities'], ['COMCAST', 'Telecom & Utilities'],
   ['XFINITY', 'Telecom & Utilities'], ['SPECTRUM', 'Telecom & Utilities'], ['VODAFONE', 'Telecom & Utilities'],
   ['GIFFGAFF', 'Telecom & Utilities'], ['VIRGIN MEDIA', 'Telecom & Utilities'], ['VIRGIN MOBILE', 'Telecom & Utilities'],
   ['BT GROUP', 'Telecom & Utilities'], ['SKY DIGITAL', 'Telecom & Utilities'], ['ETISALAT', 'Telecom & Utilities'],
@@ -843,14 +850,20 @@ function bankLinesToRows(lines) {
   }
   const out = [];
   if (amountX != null) {
+    let prevBal = null;
+    for (const line of cleaned) {
+      const op = line.map(function (t) { return t.s; }).join(' ').match(/(?:beginning|opening|previous|starting) balance.*?(-?)[$£€]?\s*(\d[\d,]*\.\d{2})/i);
+      if (op) { prevBal = parseFloat(op[1] + op[2].replace(/,/g, '')); break; }
+    }
     for (const line of cleaned) {
       const first = line[0];
       if (!first || !anIsDateTok(first.s)) continue;
       const descToks = [];
+      let balTok = null;
       let amtTok = null;
       for (let i = 1; i < line.length; i++) {
         const t = line[i];
-        if (anIsMoneyTok(t.s) && t.x >= balanceX - 15) continue;              // balance column
+        if (anIsMoneyTok(t.s) && t.x >= balanceX - 15) { balTok = t; continue; } // balance column
         if (anIsMoneyTok(t.s) && t.x >= amountX - 60) { amtTok = t; continue; } // amount column
         descToks.push(t);
       }
@@ -859,7 +872,11 @@ function bankLinesToRows(lines) {
       if (!v || v.val === 0) continue;
       const desc = descToks.map(function (t) { return t.s; }).join(' ').trim();
       if (/OPENING BALANCE|CLOSING BALANCE/i.test(desc)) continue;
-      const isOut = v.val < 0 && !v.cr;
+      const bv = balTok ? anMoneyVal(balTok.s) : null;
+      // unsigned amount: the running balance shows whether it was a payment
+      const isOut = (v.val < 0 && !v.cr) || (v.val > 0 && !v.cr && bv != null && prevBal != null &&
+        Math.abs(prevBal + v.val - bv.val) > 0.01 && Math.abs(prevBal - v.val - bv.val) <= 0.01);
+      if (bv != null) prevBal = bv.val;
       out.push({
         date: first.s, description: desc,
         charge: isOut ? Math.abs(v.val).toFixed(2) : '',
@@ -953,7 +970,10 @@ function anCategorize(rawUpper, isCredit, parserType) {
   if (/^([A-Z]{0,2}\d{7,}\s+)?TO\s+[A-Z0-9]/.test(rawUpper) || /\(RATE:/.test(rawUpper) || /FOREIGN EXCHANGE/.test(rawUpper)) return 'Cash & Transfers';
   if (/^TST\s*\*/i.test(rawUpper)) return 'Dining & Delivery';
   for (const pair of AN_KW) {
-    if (rawUpper.indexOf(pair[0]) !== -1) return pair[1];
+    // a match must start a word, so ESSO does not hit ESPRESSO
+    for (let at = rawUpper.indexOf(pair[0]); at !== -1; at = rawUpper.indexOf(pair[0], at + 1)) {
+      if (at === 0 || !/[A-Z]/.test(pair[0][0]) || !/[A-Z]/.test(rawUpper[at - 1])) return pair[1];
+    }
   }
   if (/^SQ\s*\*/i.test(rawUpper)) return 'Shopping';
   return 'Other';
@@ -997,15 +1017,18 @@ function anParseCsv(text, fileName) {
   const lines = String(text || '').split(/\r?\n/).filter(function (l) { return l.trim() !== ''; });
   if (!lines.length) return [];
   const rows = lines.map(anCsvSplitLine);
-  const h = rows[0].map(function (c) { return c.trim().toLowerCase(); });
+  // some banks print summary lines above the real header row
+  let hi = rows.findIndex(function (r) { return r.length > 2 && r.some(function (c) { return /^(trans(action)? )?date$|posting date|^posted/i.test(c.trim()); }); });
+  if (hi < 0 || hi > 15) hi = 0;
+  const h = rows[hi].map(function (c) { return c.trim().toLowerCase(); });
   const findH = function (re) { for (let i = 0; i < h.length; i++) { if (re.test(h[i])) return i; } return -1; };
   let dateI = findH(/^(trans(action)? )?date$|posting date|^posted/);
   let descI = findH(/desc|narrat|details|payee|merchant|memo|reference$/);
-  const debitI = findH(/debit|money out|withdraw|paid out|^out$/);
-  const creditI = findH(/^credit$|money in|deposit|paid in|^in$/);
+  const debitI = findH(/debit|money out|withdraw|paid out|^out$|^charges?$/);
+  const creditI = findH(/^credits?$|^credit amount|payment \/ credit|money in|deposit|paid in|^in$/);
   let amtI = findH(/^amount|^value$|^amt/);
   const hasHeader = dateI !== -1 || (descI !== -1 && (amtI !== -1 || debitI !== -1));
-  const body = hasHeader ? rows.slice(1) : rows;
+  const body = hasHeader ? rows.slice(hi + 1) : rows;
   if (!body.length) return [];
   if (!hasHeader) {
     // infer: first column where most values parse as dates; amount = last
@@ -1051,7 +1074,8 @@ function anParseCsv(text, fileName) {
   if (signed.length) {
     // majority sign = the spending side (card CSVs differ from bank CSVs)
     const negs = signed.filter(function (s) { return s.n < 0; }).length;
-    const negIsSpend = negs >= signed.length / 2;
+    const negIsSpend = negs >= signed.length / 2 ||
+      (negs > 0 && signed.some(function (s) { return s.n > 0 && /SALARY|PAYROLL|WAGES|DIRECT DEP|DEPOSIT/i.test(s.description); }));
     for (const s of signed) {
       const isSpend = negIsSpend ? s.n < 0 : s.n > 0;
       txns.push({
@@ -1154,7 +1178,7 @@ function anAnalyze(txns, overrides) {
         const inWin = gaps.filter(function (d) { return d >= win.min && d <= win.max; }).length;
         if (inWin / gaps.length >= 0.6) {
           const allowed = knownSub || hinted || sample.category === 'Subscriptions & Software' || sample.category === 'Telecom & Utilities' ||
-            (isFixed && !AN_HABITUAL[sample.category]);
+            (isFixed && !AN_HABITUAL[sample.category] && !AN_SPEND_EXCLUDE[sample.category]);
           if (allowed) {
             const lastAmount = g[g.length - 1].amount;
             recurring.push({
@@ -1217,6 +1241,7 @@ function anBuildIcs(recurring, currency) {
     n++;
     lines.push('BEGIN:VEVENT');
     lines.push('UID:bah-analyzer-' + n + '-' + anIcsDate(r.nextTs) + '@bestanswerhub.com');
+    lines.push('DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''));
     lines.push('DTSTART;VALUE=DATE:' + anIcsDate(r.nextTs));
     const rr = AN_ICS_FREQ[r.frequency];
     if (rr) lines.push('RRULE:' + rr);
@@ -1275,10 +1300,16 @@ function anBuildIcs(recurring, currency) {
             // banded layouts are decisive: an Amount/Balance header means a bank
             // statement (rightmost money = running balance, never the amount)
             let rows: any[];
-            if (bank.banded && bank.rows.length >= 3 && !card.banded) rows = bank.rows;
+            // "Date ... Paid out / Paid in / Balance" header: also a bank statement
+            const bankHeader = allLines.some((l: any[]) => {
+              const t = l.map((k: any) => k.s).join(' ');
+              return /^(transaction |posting )?date\b/i.test(t) && /\bbalance\b/i.test(t) && /(paid|money) (in|out)|withdrawal|deposit|\bdebits?\b|\bcredits?\b/i.test(t) && !l.some((k: any) => anIsMoneyTok(k.s));
+            });
+            if ((bank.banded || bankHeader) && bank.rows.length >= 3 && !card.banded) rows = bank.rows;
             else if (card.banded || card.rows.length >= bank.rows.length) rows = card.rows;
             else rows = bank.rows;
-            for (const r of rows) (r as any).fileName = file.name;
+            const closing = allLines.map((l: any[]) => ccMatchClosing(l.map((k: any) => k.s).join(' '))).find(Boolean);
+            for (const r of rows) { (r as any).fileName = file.name; r.date = ccApplyYear(r.date, closing); }
             txns.push(...rows);
           }
         }
@@ -1291,7 +1322,7 @@ function anBuildIcs(recurring, currency) {
         resultArea?.classList.remove('hidden');
         resultArea?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (e: any) {
-        showError(e?.message || 'Something went wrong while analyzing.');
+        showError(e?.name === 'PasswordException' ? 'This PDF is password-protected. Open it in your PDF viewer with the password, print or save it as an unlocked copy, then try that copy.' : e?.message || 'Something went wrong while analyzing.');
       }
     }
 

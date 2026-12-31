@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -14,7 +14,7 @@ const faqs = [
   },
   {
     q: 'Is the QR Code Generator free to use?',
-    a: 'Yes, the Best Answer Hub QR Code Generator is completely free with no usage limits, no watermarks, and no signup required. You can create as many QR codes as you want, at any size, with full color customization. Unlike many competitors (such as QR Tiger and Beaconstac), the Best Answer Hub QR Code Generator does not cap the number of static codes or require an account.',
+    a: 'Yes, the Best Answer Hub QR Code Generator is completely free with no usage limits, no watermarks, and no signup required. You can create as many QR codes as you want, at any size, with full color customization. Unlike many competitors (such as QR Tiger and Uniqode), the Best Answer Hub QR Code Generator does not cap the number of static codes or require an account.',
   },
   {
     q: 'What types of data can I encode in a QR code?',
@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'Can I add a logo or image to the center of my QR code?',
-    a: 'No, the Best Answer Hub QR Code Generator does not support logo embedding. Adding a logo requires advanced image processing to maintain the error correction data. If you need branded QR codes with your logo in the center, use a paid service like QR Tiger, Beaconstac, or Adobe Express. When using such tools, always set error correction to High (H) to compensate for the logo covering part of the pattern.',
+    a: 'No, the Best Answer Hub QR Code Generator does not support logo embedding. Adding a logo requires advanced image processing to maintain the error correction data. If you need branded QR codes with your logo in the center, use a service like QR Tiger, Uniqode, or Adobe Express. When using such tools, always set error correction to High (H) to compensate for the logo covering part of the pattern.',
   },
   {
     q: 'How long do QR codes last?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Create free QR codes for URLs, text, phone, email, and Wi-Fi. No signup. No watermarks. Customize size, colors, and error correction. Download PNG instantly.',
   url: '/tools/qr-code-generator/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -266,7 +266,7 @@ const seo = {
             <h3 class="text-sm font-semibold text-amber-800 mb-2">What this tool cannot do</h3>
             <ul class="text-sm text-amber-700 space-y-1.5 list-disc list-inside">
               <li><strong>Dynamic QR codes:</strong> These QR codes are static. The data cannot be changed after creation. For editable or trackable codes, use a paid service like QR Tiger or Bitly.</li>
-              <li><strong>Logo embedding:</strong> Adding a logo in the center requires advanced processing. Use QR Tiger, Beaconstac, or Adobe Express for branded codes.</li>
+              <li><strong>Logo embedding:</strong> Adding a logo in the center requires advanced processing. Use QR Tiger, Uniqode, or Adobe Express for branded codes.</li>
               <li><strong>Scan analytics:</strong> There is no server involved, so scan counts, locations, or device data cannot be tracked.</li>
               <li><strong>Low contrast colors:</strong> Pastel-on-pastel or light-on-light color combinations may not scan reliably. Stick to high-contrast pairs.</li>
             </ul>
@@ -383,6 +383,18 @@ const seo = {
       const bgVal = document.getElementById('qr-bg-val');
       const previewDiv = document.getElementById('qr-preview');
       const downloadBtn = document.getElementById('qr-download');
+      downloadBtn.addEventListener('click', (e) => { if (downloadBtn.getAttribute('href') === '#') e.preventDefault(); });
+      // Add the 4-module margin scanners need around the code.
+      function withMargin(src, bg) {
+        const pad = Math.ceil((src.width / qrcode._oQRCode.getModuleCount()) * 4);
+        const c = document.createElement('canvas');
+        c.width = c.height = src.width + pad * 2;
+        const cx = c.getContext('2d');
+        cx.fillStyle = bg;
+        cx.fillRect(0, 0, c.width, c.height);
+        cx.drawImage(src, pad, pad);
+        return c.toDataURL('image/png');
+      }
       const ecButtons = document.querySelectorAll('.ec-btn');
 
       const inputSections = {
@@ -466,8 +478,11 @@ const seo = {
         }
 
         try {
+          // qrcode.min.js mangles non-ASCII text, so build with a placeholder of the same
+          // byte length and then swap in the real UTF-8 bytes.
+          const bytes = /[^\x00-\x7f]/.test(data) ? Array.from(new TextEncoder().encode(data)) : null;
           qrcode = new QRCode(previewDiv, {
-            text: data,
+            text: bytes ? 'x'.repeat(bytes.length) : data,
             width: size,
             height: size,
             colorDark: fg,
@@ -475,12 +490,21 @@ const seo = {
             correctLevel: currentEC,
           });
 
+          if (bytes) {
+            const model = qrcode._oQRCode;
+            model.dataList[0].parsedData = bytes;
+            model.dataCache = null;
+            model.make();
+            qrcode._oDrawing.draw(model);
+            qrcode.makeImage();
+            previewDiv.title = data;
+          }
           // Wait for canvas/img to render then set download
           setTimeout(() => {
             const img = previewDiv.querySelector('img');
             const canvas = previewDiv.querySelector('canvas');
             if (img && img.src && img.src !== '') {
-              downloadBtn.href = img.src;
+              downloadBtn.href = canvas ? withMargin(canvas, bg) : img.src;
             } else if (canvas) {
               downloadBtn.href = canvas.toDataURL('image/png');
             }

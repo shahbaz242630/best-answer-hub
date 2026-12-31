@@ -4,7 +4,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: 'Is the Network Tools suite free and safe to use?',
-    a: 'The Best Answer Hub Network Tools suite is completely free with no usage limits and no signup required. All lookups happen directly between your browser and public DNS/WHOIS infrastructure. When you look up a domain, your browser sends requests to Google DNS-over-HTTPS, the target website, and IANA RDAP servers, not to Best Answer Hub servers. Best Answer Hub does not log, store, or transmit any of the domains you query. You can verify this by opening your browser\'s Network tab in Developer Tools.',
+    a: 'The Best Answer Hub Network Tools suite is completely free with no usage limits and no signup required. All lookups happen directly between your browser and public DNS/WHOIS infrastructure. When you look up a domain, your browser sends requests to Google DNS-over-HTTPS, the target website, or the rdap.org lookup service and domain registries, not to Best Answer Hub servers. Best Answer Hub does not log, store, or transmit any of the domains you query. You can verify this by opening your browser\'s Network tab in Developer Tools.',
   },
   {
     q: 'How does the DNS Lookup work?',
@@ -25,11 +25,11 @@ const faqs = [
   },
   {
     q: 'How does the Site Health Check work?',
-    a: 'The Best Answer Hub Site Health Check attempts to connect to a website using your browser\'s standard fetch API. It tries to load the site over HTTPS and reports whether the server responded, what HTTP status code was returned, what server software is reported in headers, and whether any redirects occurred. Because of browser security restrictions (CORS), some sites will not share detailed headers with third-party web pages. In those cases, the tool reports that the site is reachable but CORS policies prevent header inspection.',
+    a: 'The Best Answer Hub Site Health Check attempts to connect to a website using your browser\'s standard fetch API. It tries to load the site over HTTPS and reports whether the server responded. If the site allows cross-origin requests, it also shows the HTTP status code, any headers the site exposes, and the final address after redirects. Because of browser security restrictions (CORS), some sites will not share detailed headers with third-party web pages. In those cases, the tool reports that the site is reachable but CORS policies prevent header inspection.',
   },
   {
     q: 'How does the WHOIS Lookup work?',
-    a: 'The Best Answer Hub WHOIS Lookup uses RDAP (Registration Data Access Protocol), the modern replacement for traditional WHOIS port-43 queries. Your browser first queries IANA\'s RDAP bootstrap service to find the correct RDAP server for the domain\'s top-level domain (like .com or .org). It then queries that RDAP server for the domain\'s registration data. RDAP returns structured JSON data including registrar information, creation date, expiration date, name servers, and status codes. Because RDAP servers are run by individual registries, CORS support varies, with some responding directly to browser requests while others require a server-side relay.',
+    a: 'The Best Answer Hub WHOIS Lookup uses RDAP (Registration Data Access Protocol), the modern replacement for traditional WHOIS port-43 queries. Your browser asks the public rdap.org service, which uses IANA\'s registry list to redirect it to the correct RDAP server for the domain\'s top-level domain (like .com or .org). That server returns the domain\'s registration data. RDAP returns structured JSON data including registrar information, creation date, expiration date, name servers, and status codes. Because RDAP servers are run by individual registries, CORS support varies, with some responding directly to browser requests while others require a server-side relay.',
   },
   {
     q: 'Why does WHOIS sometimes show a CORS error?',
@@ -37,15 +37,15 @@ const faqs = [
   },
   {
     q: 'Can I use the Network Tools offline?',
-    a: 'No. Unlike most other tools in the Developer Toolbox, the Best Answer Hub Network Tools require an active internet connection because they query live DNS servers, websites, and RDAP registries. The DNS Lookup connects to Google DNS-over-HTTPS, the Site Check connects to the target website, and the WHOIS Lookup connects to IANA RDAP servers. These are inherently online operations. However, no data passes through Best Answer Hub servers, so your browser communicates directly with the public infrastructure.',
+    a: 'No. Unlike most other tools in the Developer Toolbox, the Best Answer Hub Network Tools require an active internet connection because they query live DNS servers, websites, and RDAP registries. The DNS Lookup connects to Google DNS-over-HTTPS, the Site Check connects to the target website, and the WHOIS Lookup connects to rdap.org and the registry\'s RDAP server. These are inherently online operations. However, no data passes through Best Answer Hub servers, so your browser communicates directly with the public infrastructure.',
   },
   {
     q: 'Is my search history logged?',
-    a: 'No. Best Answer Hub does not operate the DNS resolvers, web servers, or RDAP registries that the tool queries. Your domain lookups go directly to Google DNS, the target website, and IANA. Best Answer Hub\'s server never sees the domains you enter. Google DNS may log queries according to their privacy policy. If you are concerned about DNS privacy, consider using a privacy-focused resolver like Quad9 or Cloudflare DNS directly in your browser or operating system settings.',
+    a: 'No. Best Answer Hub does not operate the DNS resolvers, web servers, or RDAP registries that the tool queries. Your domain lookups go directly to Google DNS, the target website, or rdap.org and the registry. Best Answer Hub\'s server never sees the domains you enter. Google DNS may log queries according to their privacy policy. If you are concerned about DNS privacy, consider using a privacy-focused resolver like Quad9 or Cloudflare DNS directly in your browser or operating system settings.',
   },
   {
     q: 'What is the difference between DNS Lookup and WHOIS Lookup?',
-    a: 'In the Best Answer Hub Network Tools, DNS Lookup tells you where a domain points on the internet: its IP addresses, mail servers, and name servers. This is operational data that changes whenever a website moves servers or reconfigures its infrastructure. WHOIS Lookup tells you who owns a domain: the registrar, registration dates, expiration date, and administrative contacts. This is ownership data managed by domain registries and registrars. DNS answers "where is this domain?" while WHOIS answers "who owns this domain?"',
+    a: 'In the Best Answer Hub Network Tools, DNS Lookup tells you where a domain points on the internet: its IP addresses, mail servers, and name servers. This is operational data that changes whenever a website moves servers or reconfigures its infrastructure. WHOIS Lookup tells you how a domain is registered: the registrar, registration date, expiration date, and status. Owner contact details are usually redacted for privacy. DNS answers "where is this domain?" while WHOIS answers "who registered it, and until when?"',
   },
   {
     q: 'Can I look up internal or private domains?',
@@ -80,7 +80,7 @@ const seo = {
   description: 'Free browser-based network diagnostics: DNS lookup via DNS-over-HTTPS, site health check, and WHOIS lookup. No signup, your queries stay client-side.',
   url: '/developer-toolbox/network-tools/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-03T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -187,8 +187,8 @@ const seo = {
         <div class="bg-bae-card border border-bae-border rounded-bae p-5">
           <div class="text-xs font-semibold text-bae-muted uppercase tracking-wider mb-2">DevOps Engineer, on-call rotation</div>
           <div class="text-xl font-bold text-bae-ink mb-1">Site Reliability Checks</div>
-          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">Catch redirect loops in seconds</div>
-          <p class="text-sm text-bae-muted leading-relaxed">Verify a URL returns 200 OK and catch unintentional redirect loops or HTTP-to-HTTPS misconfigurations before users hit them, a fast first check when a monitoring alert fires or a client reports a site is down.</p>
+          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">A fast first reachability check</div>
+          <p class="text-sm text-bae-muted leading-relaxed">Confirm that a site answers over HTTPS from your own connection, a fast first check when a monitoring alert fires or a client reports a site is down. For status codes and redirect chains on any site, follow up with curl.</p>
         </div>
       </div>
       <p class="text-xs text-bae-muted mt-4">Scenarios are illustrative examples based on common use cases. Actual network results depend on DNS resolver behaviour, caching layers, and target server configuration.</p>
@@ -237,8 +237,11 @@ const seo = {
         domain = domain.replace(/^[^@/]*@/, '');         // userinfo (user:pass@host) — prevents @host bypass
         domain = domain.replace(/[/?#].*$/, '');         // path / query / fragment
         domain = domain.replace(/:\d+$/, '');            // port
-        domain = domain.replace(/^www\./, '');           // www.
+
         domain = domain.replace(/\.$/, '');              // trailing FQDN dot
+        if (/[^\x00-\x7f]/.test(domain)) {
+          try { domain = new URL('http://' + domain).hostname; } catch (e) {} // international names to Punycode
+        }
         return domain;
       }
 
@@ -261,7 +264,7 @@ const seo = {
         if (!domain.includes('.')) return { valid: false, error: 'Please enter a valid domain (e.g., example.com).' };
         if (isInternalDomain(domain)) return { valid: false, error: 'Internal addresses are not allowed for security reasons.' };
         if (/^\d+\.\d+\.\d+\.\d+$/.test(domain)) return { valid: false, error: 'IP addresses are not supported. Please enter a domain name.' };
-        if (!/^[a-z0-9.-]+$/.test(domain)) return { valid: false, error: 'Please enter a valid domain (e.g., example.com).' };
+        if (!/^[a-z0-9._-]+$/.test(domain)) return { valid: false, error: 'Please enter a valid domain (e.g., example.com).' };
         return { valid: true, domain: domain };
       }
 
@@ -302,6 +305,12 @@ const seo = {
           if (!res.ok) throw new Error('DNS query failed: ' + res.status);
           const data = await res.json();
 
+          if (data.Status === 3) {
+            container.innerHTML = '<p class="text-bae-muted text-xs">' + escapeHtml(domain) + ' does not exist (NXDOMAIN).</p>';
+            return;
+          }
+          if (data.Status) throw new Error('the DNS server returned ' + (data.Status === 2 ? 'SERVFAIL, often a DNSSEC or name server problem' : 'error code ' + data.Status));
+
           if (!data.Answer || data.Answer.length === 0) {
             container.innerHTML = '<p class="text-bae-muted text-xs">No ' + type + ' records found for ' + escapeHtml(domain) + '.</p>';
             return;
@@ -313,11 +322,13 @@ const seo = {
           thead.innerHTML = '<tr class="border-b border-bae-border"><th class="text-left py-1 pr-2 text-bae-muted font-medium">Type</th><th class="text-left py-1 pr-2 text-bae-muted font-medium">TTL</th><th class="text-left py-1 text-bae-muted font-medium">Value</th></tr>';
           table.appendChild(thead);
 
+          // Answers can include other types, such as the CNAMEs that lead to an A record
+          const typeNames = { 1: 'A', 2: 'NS', 5: 'CNAME', 6: 'SOA', 15: 'MX', 16: 'TXT', 28: 'AAAA', 39: 'DNAME', 46: 'RRSIG' };
           const tbody = document.createElement('tbody');
           data.Answer.forEach(record => {
             const tr = document.createElement('tr');
             tr.className = 'border-b border-bae-border/50';
-            tr.innerHTML = '<td class="py-1.5 pr-2 font-mono text-bae-ink">' + escapeHtml(type) + '</td><td class="py-1.5 pr-2 font-mono text-bae-muted">' + escapeHtml(String(record.TTL)) + '</td><td class="py-1.5 font-mono text-bae-ink break-all">' + escapeHtml(record.data) + '</td>';
+            tr.innerHTML = '<td class="py-1.5 pr-2 font-mono text-bae-ink">' + escapeHtml(typeNames[record.type] || 'TYPE' + record.type) + '</td><td class="py-1.5 pr-2 font-mono text-bae-muted">' + escapeHtml(String(record.TTL)) + '</td><td class="py-1.5 font-mono text-bae-ink break-all">' + escapeHtml(record.data) + '</td>';
             tbody.appendChild(tr);
           });
           table.appendChild(tbody);
@@ -346,6 +357,8 @@ const seo = {
           results.push({ label: 'HTTPS Status', value: res.status + ' ' + res.statusText });
           results.push({ label: 'Response Time', value: elapsed + ' ms' });
 
+          if (res.redirected) results.push({ label: 'Redirected To', value: res.url });
+
           const server = res.headers.get('server');
           if (server) results.push({ label: 'Server', value: server });
 
@@ -353,7 +366,7 @@ const seo = {
           if (ct) results.push({ label: 'Content-Type', value: ct });
 
           const hsts = res.headers.get('strict-transport-security');
-          results.push({ label: 'HSTS', value: hsts ? 'Enabled' : 'Not present' });
+          results.push({ label: 'HSTS', value: hsts ? 'Enabled' : 'Not visible to web pages (check with curl -I)' });
 
           const cf = res.headers.get('cf-ray');
           if (cf) results.push({ label: 'CDN', value: 'Cloudflare' });
@@ -395,10 +408,11 @@ const seo = {
 
         try {
           // Direct RDAP query via rdap.org (handles TLD routing)
-          const res = await fetch('https://rdap.org/domain/' + encodeURIComponent(domain), {
+          const res = await fetch('https://rdap.org/domain/' + encodeURIComponent(domain.replace(/^www\./, '')), {
             method: 'GET',
             headers: { 'Accept': 'application/rdap+json' }
           });
+          if (res.status === 404) throw new Error('No RDAP record found. The domain may be unregistered, or its registry may not offer RDAP. Use the registered name (example.com), not a subdomain.');
           if (!res.ok) throw new Error('RDAP query failed: ' + res.status);
           const data = await res.json();
 
@@ -411,7 +425,7 @@ const seo = {
             data.events.forEach(ev => {
               if (ev.eventAction === 'registration') results.push({ label: 'Created', value: ev.eventDate });
               if (ev.eventAction === 'expiration') results.push({ label: 'Expires', value: ev.eventDate });
-              if (ev.eventAction === 'last update') results.push({ label: 'Updated', value: ev.eventDate });
+              if (ev.eventAction === 'last changed') results.push({ label: 'Updated', value: ev.eventDate });
             });
           }
 
@@ -423,10 +437,12 @@ const seo = {
           if (data.entities) {
             data.entities.forEach(ent => {
               if (ent.vcardArray && ent.vcardArray[1]) {
+                const role = (ent.roles && ent.roles[0]) || 'contact';
+                const label = role.charAt(0).toUpperCase() + role.slice(1);
                 const fn = ent.vcardArray[1].find(v => v[0] === 'fn');
                 const org = ent.vcardArray[1].find(v => v[0] === 'org');
-                if (fn) results.push({ label: 'Registrant', value: fn[3] });
-                if (org) results.push({ label: 'Organization', value: org[3] });
+                if (fn && fn[3]) results.push({ label: label, value: fn[3] });
+                if (org && org[3] && (!fn || org[3] !== fn[3])) results.push({ label: label + ' Org', value: String(org[3]) });
               }
             });
           }
@@ -448,7 +464,7 @@ const seo = {
           showStatus('✓ WHOIS query successful', false);
         } catch (e) {
           let msg = e.message;
-          if (e.name === 'TypeError' && msg.includes('fetch')) {
+          if (e.name === 'TypeError') {
             msg = 'CORS blocked. The RDAP server for this TLD does not allow browser requests. You can query https://rdap.org/domain/' + domain + ' from a server-side tool like curl.';
           }
           container.innerHTML = '<p class="text-red-600 text-xs">' + escapeHtml(msg) + '</p>';

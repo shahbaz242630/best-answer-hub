@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-30T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: 'Can I add tax, VAT, or GST to my invoices?',
-    a: 'Yes. The Best Answer Hub Invoice Generator includes a tax rate field where you can enter any percentage: for example, 20 percent for UK VAT, 5 percent for UAE VAT, 18 percent for Indian GST, or 0 percent for tax-exempt invoices. The tax amount is calculated automatically based on the subtotal. You can also enter a tax label such as "VAT," "GST," "Sales Tax," or "TRN" so the invoice reflects the correct terminology for your country and business type.',
+    a: 'Yes. The Best Answer Hub Invoice Generator includes a tax rate field where you can enter any percentage: for example, 20 percent for UK VAT, 5 percent for UAE VAT, 18 percent for Indian GST, or 0 percent for tax-exempt invoices. The tax amount is calculated automatically on the subtotal after any discount. You can also enter a tax label such as "VAT," "GST," "Sales Tax," or "TRN" so the invoice reflects the correct terminology for your country and business type.',
   },
   {
     q: 'Can I add discounts to my invoices?',
@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: 'What currencies does the invoice generator support?',
-    a: 'The Best Answer Hub Invoice Generator supports all major currencies including US Dollar (USD), Euro (EUR), British Pound (GBP), UAE Dirham (AED), Indian Rupee (INR), Canadian Dollar (CAD), Australian Dollar (AUD), and Japanese Yen (JPY). You select your currency from the dropdown menu and all amounts on the invoice are formatted with the correct symbol and decimal places. If you need a currency that is not listed, you can type a custom currency symbol into the field.',
+    a: 'The Best Answer Hub Invoice Generator supports eight currencies: US Dollar (USD), Euro (EUR), British Pound (GBP), UAE Dirham (AED), Indian Rupee (INR), Canadian Dollar (CAD), Australian Dollar (AUD), and Japanese Yen (JPY). You select your currency from the dropdown menu and all amounts on the invoice are formatted with the correct symbol and decimal places. Other currencies are not available yet.',
   },
   {
     q: 'Can I save my invoice as a PDF?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Create professional invoices for free. Add your logo, line items, tax, and discounts. Auto-calculated totals. Download print-ready PDF instantly. No signup.',
   url: '/tools/invoice-generator/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -395,7 +395,7 @@ const seo = {
         });
       }
 
-      addLineBtn.addEventListener('click', addLine);
+      addLineBtn.addEventListener('click', () => { addLine(); renderPreview(); });
 
       // Add 3 default lines
       addLine(); addLine(); addLine();
@@ -423,13 +423,23 @@ const seo = {
       }
 
       function formatMoney(amount, symbol) {
-        return symbol + ' ' + amount.toFixed(2);
+        const d = decimalsFor(symbol);
+        return symbol + ' ' + amount.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      }
+
+      // Yen has no minor unit.
+      function decimalsFor(symbol) { return symbol === '¥' ? 0 : 2; }
+
+      // Round half up; toPrecision removes float noise such as 0.24499999999999997.
+      function roundMoney(amount, symbol) {
+        const f = Math.pow(10, decimalsFor(symbol));
+        return Math.round(Number((amount * f).toPrecision(12))) / f;
       }
 
       function renderPreview() {
         const currency = getVal('inv-currency') || '$';
-        const taxRate = getNum('tax-rate');
-        const discountRate = getNum('discount-rate');
+        const taxRate = Math.max(0, getNum('tax-rate'));
+        const discountRate = Math.min(100, Math.max(0, getNum('discount-rate')));
 
         // Collect line items
         let subtotal = 0;
@@ -440,9 +450,9 @@ const seo = {
           const desc = row.querySelector('[data-desc]').value || 'Item description';
           const qty = parseFloat(row.querySelector('[data-qty]').value) || 0;
           const rate = parseFloat(row.querySelector('[data-rate]').value) || 0;
-          const amount = qty * rate;
+          const amount = roundMoney(qty * rate, currency);
           subtotal += amount;
-          row.querySelector('.line-amount').textContent = amount.toFixed(2);
+          row.querySelector('.line-amount').textContent = amount.toFixed(decimalsFor(currency));
           row.querySelector('.line-num').textContent = rowIndex;
 
           const tr = document.createElement('tr');
@@ -475,9 +485,10 @@ const seo = {
           tbody.appendChild(tr);
         });
 
-        const taxAmount = subtotal * (taxRate / 100);
-        const discountAmount = subtotal * (discountRate / 100);
-        const total = subtotal + taxAmount - discountAmount;
+        // The discount comes off first; tax is due on what the client actually pays.
+        const discountAmount = roundMoney(subtotal * (discountRate / 100), currency);
+        const taxAmount = roundMoney((subtotal - discountAmount) * (taxRate / 100), currency);
+        const total = subtotal - discountAmount + taxAmount;
 
         const taxLabel = getVal('tax-label') || 'Tax';
         const discountLabel = getVal('discount-label') || 'Discount';
@@ -649,21 +660,6 @@ const seo = {
         subtotalRow.appendChild(subtotalValue);
         totalsInner.appendChild(subtotalRow);
 
-        // Tax
-        if (taxRate > 0) {
-          const taxRow = document.createElement('div');
-          taxRow.style.cssText = 'display:flex;justify-content:space-between;margin-bottom:6px';
-          const taxLabelSpan = document.createElement('span');
-          taxLabelSpan.style.cssText = 'font-size:13px;color:#6b7280';
-          taxLabelSpan.textContent = taxLabel + ' (' + taxRate + '%)';
-          const taxValueSpan = document.createElement('span');
-          taxValueSpan.style.cssText = 'font-size:13px;color:#374151;font-weight:500';
-          taxValueSpan.textContent = formatMoney(taxAmount, currency);
-          taxRow.appendChild(taxLabelSpan);
-          taxRow.appendChild(taxValueSpan);
-          totalsInner.appendChild(taxRow);
-        }
-
         // Discount
         if (discountRate > 0) {
           const discRow = document.createElement('div');
@@ -677,6 +673,21 @@ const seo = {
           discRow.appendChild(discLabelSpan);
           discRow.appendChild(discValueSpan);
           totalsInner.appendChild(discRow);
+        }
+
+        // Tax
+        if (taxRate > 0) {
+          const taxRow = document.createElement('div');
+          taxRow.style.cssText = 'display:flex;justify-content:space-between;margin-bottom:6px';
+          const taxLabelSpan = document.createElement('span');
+          taxLabelSpan.style.cssText = 'font-size:13px;color:#6b7280';
+          taxLabelSpan.textContent = taxLabel + ' (' + taxRate + '%)';
+          const taxValueSpan = document.createElement('span');
+          taxValueSpan.style.cssText = 'font-size:13px;color:#374151;font-weight:500';
+          taxValueSpan.textContent = formatMoney(taxAmount, currency);
+          taxRow.appendChild(taxLabelSpan);
+          taxRow.appendChild(taxValueSpan);
+          totalsInner.appendChild(taxRow);
         }
 
         // Total

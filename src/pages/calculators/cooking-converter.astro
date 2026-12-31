@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HowToSchema from '../../components/seo/HowToSchema.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -425,9 +425,9 @@ const seo = {
       function toKitchenFraction(value) {
         if (value === 0) return '0';
         if (!isFinite(value)) return '—';
-        const whole = Math.floor(value);
+        if (value >= 1 && Math.abs(value - Math.round(value)) < 0.04) return Math.round(value).toString(); const whole = Math.floor(value);
         const frac = value - whole;
-        if (frac < 0.015) return whole.toString();
+        if (whole > 0 && frac < 0.015) return whole.toString();
         const common = [
           { den: 2, num: 1, char: '½' },
           { den: 3, num: 1, char: '⅓' },
@@ -442,7 +442,7 @@ const seo = {
         let best = null, bestErr = Infinity;
         for (const c of common) {
           const err = Math.abs(frac - c.num / c.den);
-          if (err < bestErr && err < 0.08) {
+          if (err < bestErr && err < 0.04) {
             bestErr = err;
             best = c;
           }
@@ -450,7 +450,7 @@ const seo = {
         if (!best) {
           const dec = parseFloat(frac.toFixed(2));
           if (whole === 0) return dec.toString();
-          return whole + ' ' + dec;
+          return parseFloat((whole + dec).toFixed(2)).toString();
         }
         if (whole === 0) return best.char;
         return whole + ' ' + best.char;
@@ -458,7 +458,7 @@ const seo = {
 
       function unitLabel(value, unitKey) {
         const label = UNIT_LABELS[unitKey] || unitKey;
-        if (unitKey === 'pc') return label; // piece doesn't pluralize by adding s
+        if (unitKey !== 'cup') return label; // abbreviations take no plural s
         if (value !== 1) return label + 's';
         return label;
       }
@@ -505,19 +505,19 @@ const seo = {
       function populateUnitSelects() {
         const fromSelect = $('ing-from-unit');
         const toSelect = $('ing-to-unit');
-        const units = ['cup', 'tbsp', 'tsp', 'floz', 'ml', 'g', 'oz', 'lb'];
+        const units = ['cup', 'tbsp', 'tsp', 'floz', 'ml', 'g', 'oz', 'lb']; const keepFrom = fromSelect.value || 'cup', keepTo = toSelect.value || 'g';
         fromSelect.innerHTML = '';
         toSelect.innerHTML = '';
         units.forEach((u, i) => {
           const opt1 = document.createElement('option');
           opt1.value = u;
           opt1.textContent = getUnitDisplayName(u, currentSystem);
-          if (i === 0) opt1.selected = true;
+          if (u === keepFrom) opt1.selected = true;
           fromSelect.appendChild(opt1);
           const opt2 = document.createElement('option');
           opt2.value = u;
           opt2.textContent = getUnitDisplayName(u, currentSystem);
-          if (u === 'g') opt2.selected = true;
+          if (u === keepTo) opt2.selected = true;
           toSelect.appendChild(opt2);
         });
       }
@@ -702,7 +702,7 @@ const seo = {
               const a = row.querySelector('.row-amount').value;
               const u = row.querySelector('.row-unit').value;
               const n = row.querySelector('.row-name').value;
-              rVals.push(a + '|' + u + '|' + n);
+              rVals.push(a + '|' + u + '|' + encodeURIComponent(n));
             });
             params.set('r', rVals.join(','));
           } else {
@@ -739,7 +739,7 @@ const seo = {
               items.forEach(item => {
                 const parts = item.split('|');
                 if (parts.length >= 2) {
-                  const name = parts.slice(2).join('|');
+                  let name = parts.slice(2).join('|'); try { name = decodeURIComponent(name); } catch { /* older link with a bare % */ }
                   $('recipe-rows').appendChild(createRow(parts[0], parts[1], name));
                 }
               });
@@ -751,7 +751,7 @@ const seo = {
             if (ing && INGREDIENTS[ing]) $('ingredient-select').value = ing;
             const from = url.searchParams.get('from');
             const to = url.searchParams.get('to');
-            if (from) $('ing-from-unit').value = from;
+            if (url.searchParams.get('sys') === 'uk') setSystem('uk'); if (from) $('ing-from-unit').value = from;
             if (to) $('ing-to-unit').value = to;
             const sys = url.searchParams.get('sys');
             if (sys === 'uk') currentSystem = 'uk';
@@ -810,7 +810,7 @@ const seo = {
             const amount = row.querySelector('.row-amount').value;
             const unit = row.querySelector('.row-unit').value;
             const name = row.querySelector('.row-name').value;
-            text += amount + ' ' + UNIT_LABELS[unit] + ' ' + name + '\n';
+            text += toKitchenFraction((parseFloat(amount) || 0) * ((parseFloat($('new-servings').value) || 1) / (parseFloat($('orig-servings').value) || 1))) + ' ' + UNIT_LABELS[unit] + ' ' + name + '\n';
           });
         }
         if (navigator.clipboard) {
@@ -858,7 +858,7 @@ const seo = {
             const a = row.querySelector('.row-amount').value;
             const u = row.querySelector('.row-unit').value;
             const n = row.querySelector('.row-name').value;
-            html += '<p class="text-sm text-bae-muted">- ' + a + ' ' + UNIT_LABELS[u] + ' ' + n + '</p>';
+            html += '<p class="text-sm text-bae-muted">- ' + toKitchenFraction((parseFloat(a) || 0) * ((parseFloat($('new-servings').value) || 1) / (parseFloat($('orig-servings').value) || 1))) + ' ' + UNIT_LABELS[u] + ' ' + n.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';') + '</p>';
           });
           details.innerHTML = html;
         }
@@ -868,7 +868,7 @@ const seo = {
         clone.removeAttribute('id');
         clone.classList.remove('hidden');
         clone.style.maxWidth = 'none';
-        clone.style.width = '210mm';
+        clone.style.width = '194mm';
         clone.style.margin = '0';
         clone.style.boxSizing = 'border-box';
         document.body.appendChild(clone);

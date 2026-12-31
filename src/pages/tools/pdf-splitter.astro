@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: 'Are bookmarks and interactive elements preserved after splitting?',
-    a: 'No. Bookmarks (table-of-contents outlines), form fields, annotations, and hyperlinks are not preserved in the output files. The Best Answer Hub PDF Splitter produces clean, static PDFs containing only the visual page content. If your original PDF has a clickable table of contents and you need to preserve that structure after splitting, a desktop tool such as PDFsam, Sejda, or Adobe Acrobat is needed to rebuild the bookmark structure in the output files.',
+    a: 'Partly. Bookmarks (table-of-contents outlines) are not carried over. Hyperlinks, comments, and other annotations are copied with their pages, and filled-in form values stay visible, but form fields may no longer be editable. Remove private comments first if the extracted pages will be shared. If your original PDF has a clickable table of contents and you need to preserve that structure after splitting, a desktop tool such as PDFsam, Sejda, or Adobe Acrobat is needed to rebuild the bookmark structure in the output files.',
   },
   {
     q: 'How do I split a PDF into individual pages, one file per page?',
@@ -54,7 +54,7 @@ const faqs = [
   },
   {
     q: 'Can Adobe Reader split a PDF, or do I need paid Acrobat?',
-    a: 'Adobe Reader (the free viewer) cannot split PDFs. It is view-only software. Splitting requires either Adobe Acrobat Pro or Standard (from $23/month) or a free alternative. The Best Answer Hub PDF Splitter provides the same core split modes Acrobat offers (page range extraction, equal-chunk splitting, and individual page export) at no cost, with no file upload and no subscription.',
+    a: 'Adobe Reader (the free viewer) cannot split PDFs. It is view-only software. Splitting requires either Adobe Acrobat Pro or Standard (from $14.99/month on an annual plan) or a free alternative. The Best Answer Hub PDF Splitter provides the same core split modes Acrobat offers (page range extraction, equal-chunk splitting, and individual page export) at no cost, with no file upload and no subscription.',
   },
   {
     q: 'Can I split a password-protected PDF?',
@@ -62,7 +62,7 @@ const faqs = [
   },
   {
     q: 'Is there a free PDF splitter that works completely offline?',
-    a: 'Yes. The Best Answer Hub PDF Splitter processes every file entirely inside your browser using the pdf-lib and JSZip libraries. Your documents are never transmitted to any server, never stored, and never accessible to anyone outside your device. After the page loads once, the tool also works without an active internet connection. This makes it safe for HIPAA-sensitive medical records, NDA-protected contracts, financial statements, and any document that should not leave your computer.',
+    a: 'Yes. The Best Answer Hub PDF Splitter processes every file entirely inside your browser using the pdf-lib and JSZip libraries. Your documents are never transmitted to any server, never stored, and never accessible to anyone outside your device. After your first file has loaded the libraries, the open page also works without an internet connection. This makes it safe for HIPAA-sensitive medical records, NDA-protected contracts, financial statements, and any document that should not leave your computer.',
   },
   {
     q: 'How does the Best Answer Hub PDF Splitter compare to Smallpdf and iLovePDF?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Split PDFs free in your browser. Extract specific pages, split every N pages, or save each separately. No uploads, no signup. ZIP export supported.',
   url: '/tools/pdf-splitter/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -212,7 +212,7 @@ const seo = {
             <h3 class="text-sm font-semibold text-amber-800 mb-2">What this tool cannot do</h3>
             <ul class="text-sm text-amber-700 space-y-1.5 list-disc list-inside">
               <li><strong>Bookmarks and outlines:</strong> Table-of-contents bookmarks from the original PDF are not preserved.</li>
-              <li><strong>Interactive forms:</strong> Form fields, annotations, and hyperlinks are flattened during extraction.</li>
+              <li><strong>Interactive forms:</strong> Form fields may stop being editable. Links and comments are copied, not removed.</li>
               <li><strong>Password-protected files:</strong> Encrypted or DRM-protected PDFs cannot be opened or split.</li>
               <li><strong>Page rearrangement:</strong> Pages are extracted in their original order. To reorder, use the <a href="/tools/pdf-merger/" class="text-amber-800 underline">Best Answer Hub PDF Merger</a> after splitting.</li>
             </ul>
@@ -421,7 +421,7 @@ const seo = {
           let outputBlob, outputName, fileCount;
 
           if (currentMode === 'range') {
-            const indices = parseRange(rangeInput.value.trim(), totalPages);
+            const indices = parseRange(rangeInput.value.trim().replace(/[\u2010-\u2015\u2212]/g, '-'), totalPages);
             if (indices.length === 0) {
               progressText.textContent = 'Please enter a valid page range.';
               return;
@@ -490,7 +490,7 @@ const seo = {
           downloadBtn.href = url;
           downloadBtn.download = outputName;
           downloadBtn._objUrl = url;
-          downloadBtn.textContent = fileCount === 1 ? 'Download Extracted PDF' : 'Download ZIP Archive';
+          downloadBtn.textContent = currentMode === 'range' ? 'Download Extracted PDF' : 'Download ZIP Archive';
 
           progressArea.classList.add('hidden');
           resultArea.classList.remove('hidden');
@@ -511,7 +511,7 @@ const seo = {
           if (trimmed.includes('-')) {
             const [start, end] = trimmed.split('-').map(s => parseInt(s.trim(), 10));
             if (isNaN(start) || isNaN(end)) continue;
-            for (let i = start; i <= end; i++) {
+            for (let i = Math.max(1, start); i <= Math.min(end, maxPage); i++) {
               if (i >= 1 && i <= maxPage) indices.add(i - 1);
             }
           } else {

@@ -4,7 +4,7 @@ import ToolFAQ from '../../../components/tools/ToolFAQ.astro';
 import ToolRelatedCTA from '../../../components/tools/ToolRelatedCTA.astro';
 import HowToSchema from '../../../components/seo/HowToSchema.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -72,7 +72,7 @@ const faqs = [
 const steps = [
   { title: 'Choose your operation', description: 'Select from determinant, inverse, RREF, eigenvalues, transpose, trace, rank, matrix multiplication, or linear system solver. Pick a matrix size from 2x2 to 6x6.' },
   { title: 'Enter your matrix values', description: 'Type values into the responsive grid, or paste from MATLAB, Python, or a textbook. The calculator accepts comma-separated, space-separated, and bracketed list formats.' },
-  { title: 'View results and step-by-step work', description: 'Click Calculate to see exact fractional answers with detailed working. Expand any step to see intermediate matrices. Export to PDF or copy the result.' },
+  { title: 'View results and step-by-step work', description: 'Click Calculate to see exact fractional answers with detailed working. Each step shows the intermediate matrix. Use the Show decimals toggle to switch from fractions to decimals.' },
 ];
 
 const seo = {
@@ -80,7 +80,7 @@ const seo = {
   description: 'Free matrix calculator with step-by-step solutions: determinant, inverse, eigenvalues, multiplication, RREF, and linear systems. No signup.',
   url: '/calculators/stem-suite/matrix-calculator/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-04T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -305,7 +305,7 @@ const seo = {
 
   // ========== Fraction arithmetic ==========
   function gcd(a, b) {
-    a = Math.abs(a); b = Math.abs(b);
+    a = a < 0 ? -a : a; b = b < 0 ? -b : b;
     while (b) { [a, b] = [b, a % b]; }
     return a || 1;
   }
@@ -313,7 +313,7 @@ const seo = {
 
   class Frac {
     constructor(n, d) {
-      if (n === undefined) { this.n = 0; this.d = 1; return; }
+      if (n === undefined) { this.n = 0n; this.d = 1n; return; } if (typeof n === 'bigint') { this.n = n; this.d = d === undefined ? 1n : d; this.norm(); return; }
       if (typeof n === 'number' && Number.isInteger(n) && (d === undefined || Number.isInteger(d))) {
         this.n = n; this.d = d || 1;
       } else if (typeof n === 'string') {
@@ -342,10 +342,10 @@ const seo = {
       this.norm();
     }
     norm() {
-      if (this.d < 0) { this.n = -this.n; this.d = -this.d; }
+      if (typeof this.n !== 'bigint') { this.n = BigInt(this.n); this.d = BigInt(this.d); } if (this.d < 0n) { this.n = -this.n; this.d = -this.d; }
       const g = gcd(this.n, this.d);
       this.n /= g; this.d /= g;
-      if (this.n === 0) this.d = 1;
+      if (this.n === 0n) this.d = 1n;
       return this;
     }
     add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
@@ -353,14 +353,14 @@ const seo = {
     mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
     div(o) { return new Frac(this.n * o.d, this.d * o.n); }
     neg() { return new Frac(-this.n, this.d); }
-    abs() { return new Frac(Math.abs(this.n), this.d); }
+    abs() { return new Frac(this.n < 0n ? -this.n : this.n, this.d); }
     eq(o) { return this.n === o.n && this.d === o.d; }
-    isZero() { return this.n === 0; }
-    isOne() { return this.n === 1 && this.d === 1; }
-    isNeg() { return this.n < 0; }
-    toNum() { return this.n / this.d; }
-    toStr() { return this.d === 1 ? String(this.n) : this.n + '/' + this.d; }
-    toDec(p) { p = p || 6; return (this.n / this.d).toFixed(p).replace(/\.?0+$/, '').replace(/\.$/, ''); }
+    isZero() { return this.n === 0n; }
+    isOne() { return this.n === 1n && this.d === 1n; }
+    isNeg() { return this.n < 0n; }
+    toNum() { return Number(this.n) / Number(this.d); }
+    toStr() { return this.d === 1n ? String(this.n) : this.n + '/' + this.d; }
+    toDec(p) { p = p || 6; return this.toNum().toFixed(p).replace(/\.?0+$/, '').replace(/\.$/, ''); }
   }
 
   // ========== Matrix utilities ==========
@@ -378,9 +378,9 @@ const seo = {
   function parseCell(v) {
     const s = String(v).trim();
     if (!s) return new Frac(0);
-    if (s.includes('/')) return new Frac(s);
+    if (s.includes('/')) { const q = s.split('/'); const a = parseCell(q[0]), b = parseCell(q[1]); return b.isZero() ? new Frac(0) : a.div(b); }
     const n = parseFloat(s);
-    if (!isFinite(n)) return new Frac(0);
+    if (!isFinite(n)) return new Frac(0); const dm = /^([+-]?)(\d*)\.?(\d*)(?:e([+-]?\d{1,3}))?$/i.exec(s); if (dm && (dm[2] || dm[3])) { const v = BigInt(dm[2] + dm[3]) * (dm[1] === '-' ? -1n : 1n), e = Number(dm[4] || 0) - dm[3].length; return e < 0 ? new Frac(v, 10n ** BigInt(-e)) : new Frac(v * 10n ** BigInt(e)); }
     // Try to keep simple decimals as fractions
     if (s.includes('.')) {
       const parts = s.split('.');
@@ -396,7 +396,7 @@ const seo = {
       try {
         const arr = JSON.parse(bracket[0].replace(/\s+/g, ' '));
         if (Array.isArray(arr) && arr.every(r => Array.isArray(r))) {
-          return arr.map(r => r.map(v => new Frac(parseFloat(v))));
+          return arr.map(r => r.map(v => parseCell(v)));
         }
       } catch(e) {}
     }
@@ -674,11 +674,11 @@ const seo = {
     // Basis of the null space of (A − λI) via numeric Gauss-Jordan; one vector per free column
     const n = Anum.length;
     const A = Anum.map((rowArr, i) => rowArr.map((x, j) => x - (i === j ? lambda : 0)));
-    const pivotCols = []; let row = 0;
+    const pivotCols = []; let row = 0; const mag = Math.max(...A.flat().map(Math.abs)); const tol = Math.max(1e-13 * mag, 1e-7 * Math.min(1, mag));
     for (let col = 0; col < n && row < n; col++) {
       let mx = row;
       for (let r = row + 1; r < n; r++) if (Math.abs(A[r][col]) > Math.abs(A[mx][col])) mx = r;
-      if (Math.abs(A[mx][col]) < 1e-7) continue;
+      if (Math.abs(A[mx][col]) <= tol) continue;
       [A[row], A[mx]] = [A[mx], A[row]];
       const p = A[row][col];
       for (let c = 0; c < n; c++) A[row][c] /= p;
@@ -743,20 +743,20 @@ const seo = {
     steps.push('<p class="mb-1 mt-1 text-bae-muted text-xs">Eigenvectors solve (A − λI)v = 0. Any nonzero scalar multiple is also a valid eigenvector. Values are exact where a clean fraction exists, otherwise rounded.</p>');
   }
 
-  function solveCubicRoots(B, C, D) {
+  function solveCubicRoots(B, C, D, hasComplex) {
     // Real/complex roots of the monic cubic x³ + Bx² + Cx + D = 0 (Cardano + trig method)
     const p = C - B * B / 3;
     const q = (2 * B * B * B) / 27 - (B * C) / 3 + D;
     const shift = -B / 3;
-    if (Math.abs(p) < 1e-12 && Math.abs(q) < 1e-12) {
+    if (p === 0 && q === 0) {
       // Triple root
       return [{ re: shift, im: 0 }, { re: shift, im: 0 }, { re: shift, im: 0 }];
     }
     const disc = (q * q) / 4 + (p * p * p) / 27;
     const roots = [];
-    if (disc > 1e-12) {
+    if (hasComplex) {
       // One real root, two complex conjugates
-      const s = Math.sqrt(disc);
+      const s = Math.sqrt(Math.max(0, disc));
       const u = Math.cbrt(-q / 2 + s);
       const v = Math.cbrt(-q / 2 - s);
       const t1 = u + v;
@@ -798,9 +798,9 @@ const seo = {
     steps.push('<p class="mb-1">Characteristic polynomial: det(A − λI) = 0</p>');
     steps.push('<p class="mb-1">λ³ − (' + escapeHtml(fmtF(trA)) + ')λ² + (' + escapeHtml(fmtF(s2)) + ')λ − (' + escapeHtml(fmtF(detA)) + ') = 0</p>');
     // Solve the cubic for all three roots (real and complex), exact in closed form
-    let roots = solveCubicRoots(-trA.toNum(), s2.toNum(), -detA.toNum());
-    const scale = Math.max(1, Math.abs(trA.toNum()));
-    roots = roots.map(r => ({ re: r.re, im: Math.abs(r.im) < 1e-6 * scale ? 0 : r.im }));
+    const F3 = new Frac(3), tr3 = trA.div(F3), pF = s2.sub(trA.mul(tr3)), qF = new Frac(-2).mul(tr3.mul(tr3).mul(tr3)).add(tr3.mul(s2)).sub(detA), dF = qF.mul(qF).div(new Frac(4)).add(pF.mul(pF).mul(pF).div(new Frac(27))); const kS = Math.max(Math.abs(trA.toNum()), Math.sqrt(Math.abs(s2.toNum())), Math.cbrt(Math.abs(detA.toNum()))) || 1; let roots; if (dF.isZero()) { const t0 = pF.isZero() ? new Frac(0) : qF.mul(F3).div(pF), t1 = t0.div(new Frac(-2)); roots = [t0, t1, t1].map(t => ({ re: t.add(tr3).toNum(), im: 0 })); } else { roots = solveCubicRoots(-trA.toNum() / kS, s2.toNum() / kS / kS, -detA.toNum() / kS / kS / kS, !dF.isNeg()).map(r => ({ re: r.re * kS, im: r.im * kS })); }
+    
+    
     // Sort: real eigenvalues ascending first, then complex conjugate pairs
     roots.sort((x, y) => ((x.im !== 0) - (y.im !== 0)) || (x.re - y.re) || (y.im - x.im));
     const mNum = m.map(row => row.map(x => x.toNum()));
@@ -1088,7 +1088,7 @@ const seo = {
   function handlePaste() {
     const text = prompt('Paste your matrix (supports [[1,2],[3,4]], MATLAB [1 2; 3 4], or space-separated rows):');
     if (!text) return;
-    const parsed = parsePaste(text);
+    let parsed = parsePaste(text); if (parsed.length === 1 && [4, 9, 16, 25, 36].includes(parsed[0].length)) { const k = Math.sqrt(parsed[0].length), flat = parsed[0]; parsed = Array.from({ length: k }, (_, i) => flat.slice(i * k, i * k + k)); }
     if (!parsed.length || !parsed[0].length) {
       alert('Could not parse matrix. Please check the format.');
       return;

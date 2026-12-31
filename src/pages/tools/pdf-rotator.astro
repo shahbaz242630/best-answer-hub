@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: 'I rotated my PDF in Adobe Reader but it won\'t save. Why?',
-    a: 'Adobe Reader\'s "Rotate View" option only changes how the document looks on your screen during that session. It does not edit the file. When you close Reader or share the file, the rotation is gone. Permanently saving a rotation in Adobe software requires Adobe Acrobat Pro or Standard (from $23/month). The Best Answer Hub PDF Rotator performs a permanent rotation at no cost: the downloaded file opens correctly in every viewer, with no subscription required.',
+    a: 'Adobe Reader\'s "Rotate View" option only changes how the document looks on your screen during that session. It does not edit the file. When you close Reader or share the file, the rotation is gone. Permanently saving a rotation in Adobe software requires Adobe Acrobat Pro or Standard (from $14.99/month on an annual plan). The Best Answer Hub PDF Rotator performs a permanent rotation at no cost: the downloaded file opens correctly in every viewer, with no subscription required.',
   },
   {
     q: 'Does rotating a PDF invalidate a digital signature?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Rotate PDF pages for free in your browser. Turn pages 90° or 180°. Rotate all pages or specific ones. No uploads or signup.',
   url: '/tools/pdf-rotator/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -435,7 +435,7 @@ const seo = {
           if (currentScope === 'all') {
             targetIndices = pdf.getPageIndices();
           } else {
-            targetIndices = parsePages(pagesInput.value.trim(), totalPages);
+            targetIndices = parsePages(pagesInput.value.trim().replace(/[\u2010-\u2015\u2212]/g, '-'), totalPages);
             if (targetIndices.length === 0) {
               progressText.textContent = 'Please enter valid page numbers.';
               return;
@@ -478,7 +478,7 @@ const seo = {
           if (trimmed.includes('-')) {
             const [start, end] = trimmed.split('-').map(s => parseInt(s.trim(), 10));
             if (isNaN(start) || isNaN(end)) continue;
-            for (let i = start; i <= end; i++) {
+            for (let i = Math.max(1, start); i <= Math.min(end, maxPage); i++) {
               if (i >= 1 && i <= maxPage) indices.add(i - 1);
             }
           } else {

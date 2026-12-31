@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: 'Is 60 WPM good enough for most office jobs?',
-    a: 'Yes, 60 WPM with 95 percent accuracy or higher meets or exceeds the requirements for almost every standard office job, including administrative assistant, executive assistant, content writer, and project coordinator roles. It places you in the top 25 to 30 percent of typists. However, specialized roles like court reporting, medical transcription, and real-time captioning require 80 to 100 WPM or more. The Best Answer Hub Typing Speed Test shows your percentile estimate alongside your score so you know exactly where you stand.',
+    a: 'Yes, 60 WPM with 95 percent accuracy or higher meets or exceeds the requirements for almost every standard office job, including administrative assistant, executive assistant, content writer, and project coordinator roles. It places you in the top 25 to 30 percent of typists. However, specialized roles like court reporting, medical transcription, and real-time captioning require 80 to 100 WPM or more. The Best Answer Hub Typing Speed Test shows gross and net WPM with accuracy so you know exactly where you stand.',
   },
   {
     q: 'How do I improve my typing speed from 40 WPM to 60 WPM?',
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'Can I download a PDF report of my typing test results?',
-    a: 'Yes. After completing a test, click the "Download PDF Report" button to generate a clean, professional PDF that includes your test date and time, duration selected, gross WPM, net WPM, accuracy percentage, keystrokes per hour (KPH), error count, and a snippet of the sample text you typed. Save the PDF to your computer, attach it to job applications, upload it to LinkedIn, or email it to hiring managers as proof of your typing ability. The PDF is generated entirely in your browser using html2pdf.js. No data is sent to any external server.',
+    a: 'Yes. After completing a test, click the "Download PDF Report" button to generate a clean, professional PDF that includes your test date and time, duration selected, gross WPM, net WPM, accuracy percentage, keystrokes per hour (KPH), and error count. Save the PDF to your computer, attach it to job applications, upload it to LinkedIn, or email it to hiring managers as proof of your typing ability. The PDF is generated entirely in your browser using html2pdf.js. No data is sent to any external server.',
   },
 ];
 
@@ -81,7 +81,7 @@ const seo = {
   description: 'Free typing speed test with WPM, accuracy, and KPH. 15s/30s/60s/3min modes. Download a timestamped PDF report. No signup, no ads, 100% client-side.',
   url: '/tools/typing-speed-test/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -313,7 +313,9 @@ const seo = {
 
       function startTest() {
         resetTest();
-        currentPassage = PASSAGES[Math.floor(Math.random() * PASSAGES.length)];
+        const start = Math.floor(Math.random() * PASSAGES.length);
+        // All four passages in turn, so fast typists do not run out in the 3-minute test.
+        currentPassage = currentDuration < 180 ? PASSAGES[start] : PASSAGES.slice(start).concat(PASSAGES.slice(0, start)).join(' ');
         sampleEl.textContent = currentPassage;
         typingArea.disabled = false;
         typingArea.focus();
@@ -323,15 +325,23 @@ const seo = {
       function calculateStats() {
         const typed = typingArea.value;
         const totalChars = typed.length;
-        let correctChars = 0;
-        let errors = 0;
-        for (let i = 0; i < totalChars; i++) {
-          if (i < currentPassage.length && typed[i] === currentPassage[i]) {
-            correctChars++;
-          } else {
-            errors++;
+        // Edit distance to the closest matching stretch of the passage, so one skipped or
+        // extra letter counts as one error instead of shifting everything after it.
+        // Only a 60-character band around the diagonal is needed, which keeps this fast.
+        const target = currentPassage.slice(0, totalChars + 60);
+        const width = target.length + 1;
+        let prev = new Uint16Array(width).fill(9999);
+        for (let j = 0; j < width && j <= 60; j++) prev[j] = j;
+        for (let i = 1; i <= totalChars; i++) {
+          const row = new Uint16Array(width).fill(9999);
+          if (i <= 60) row[0] = i;
+          for (let j = Math.max(1, i - 60); j < width && j <= i + 60; j++) {
+            row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + (typed[i - 1] === target[j - 1] ? 0 : 1));
           }
+          prev = row;
         }
+        const errors = totalChars ? Math.min(totalChars, Math.min.apply(null, prev)) : 0;
+        const correctChars = totalChars - errors;
         return { totalChars, correctChars, errors };
       }
 
@@ -402,7 +412,7 @@ const seo = {
 
       function buildPdfHtml() {
         const r = lastResult;
-        const durLabel = r.duration >= 60 ? (r.duration / 60) + ' minutes' : r.duration + ' seconds';
+        const durLabel = r.duration >= 60 ? (r.duration / 60) + (r.duration === 60 ? ' minute' : ' minutes') : r.duration + ' seconds';
         let html = '<div style="padding: 40px 48px; max-width: 210mm; margin: 0 auto; color: #1e293b; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.6; box-sizing: border-box;">';
         html += '<div style="text-align: center; border-bottom: 2px solid #6366f1; padding-bottom: 16px; margin-bottom: 24px;">';
         html += '<h1 style="font-size: 20px; font-weight: 700; margin: 0; color: #1e293b;">Best Answer Hub: Typing Speed Test Report</h1>';

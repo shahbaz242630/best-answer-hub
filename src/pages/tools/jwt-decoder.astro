@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: 'Can this tool verify the JWT signature?',
-    a: 'No, the Best Answer Hub JWT Decoder cannot verify signatures. Signature verification requires the signing secret or public key, which would be unsafe to enter in any browser utility. For production verification, use trusted server-side libraries such as <code>jsonwebtoken</code> for Node.js, <code>PyJWT</code> for Python, or the <code>jose</code> library for Go. Always keep private keys offline and away from web-based tools.',
+    a: 'No, the Best Answer Hub JWT Decoder cannot verify signatures. Signature verification requires the signing secret or public key, which would be unsafe to enter in any browser utility. For production verification, use trusted server-side libraries such as <code>jsonwebtoken</code> for Node.js, <code>PyJWT</code> for Python, or <code>go-jose</code> for Go. Always keep private keys offline and away from web-based tools.',
   },
   {
     q: 'Is it safe to paste production JWT tokens?',
@@ -54,7 +54,7 @@ const faqs = [
   },
   {
     q: 'Popular JWT libraries (jsonwebtoken, PyJWT, jose, Auth0, Clerk)',
-    a: 'In Node.js, <code>jsonwebtoken</code> by Auth0 dominates with millions of weekly downloads. Python developers rely on <code>PyJWT</code>. Go projects often use the <code>jose</code> library or <code>golang-jwt</code>. Java has the <code>jjwt</code> library. Frontend frameworks like Next.js integrate <code>next-auth</code> or Clerk, which manage JWTs internally. For .NET, Microsoft ships <code>System.IdentityModel.Tokens.Jwt</code>. Always verify signatures server-side using these trusted libraries rather than browser-based tools like the Best Answer Hub JWT Decoder.',
+    a: 'In Node.js, <code>jsonwebtoken</code> by Auth0 dominates with millions of weekly downloads. Python developers rely on <code>PyJWT</code>. Go projects often use <code>go-jose</code> or <code>golang-jwt</code>. Java has the <code>jjwt</code> library. Frontend frameworks like Next.js integrate <code>next-auth</code> or Clerk, which manage JWTs internally. For .NET, Microsoft ships <code>System.IdentityModel.Tokens.Jwt</code>. Always verify signatures server-side using these trusted libraries rather than browser-based tools like the Best Answer Hub JWT Decoder.',
   },
   {
     q: 'Is my token sent to a server?',
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'What is the "alg: none" vulnerability and what is algorithm confusion in JWTs?',
-    a: 'Two critical JWT vulnerabilities stem from trusting the token\'s own <code>alg</code> header. The <strong>alg: none attack</strong> (RFC 7519 §6, CVE-2015-9235 affecting <code>jsonwebtoken</code>) exploits servers that accept unsigned tokens when the header declares <code>"alg": "none"</code>, bypassing signature verification entirely. <strong>Algorithm confusion</strong> (RS256 → HS256) tricks a server configured for RSA verification into using the RSA public key as an HMAC secret, forging valid signatures with publicly available data. Both require server-side enforcement: always allowlist the expected algorithm in every <code>verify()</code> call. Vulnerable libraries have included <code>jsonwebtoken</code>, <code>PyJWT</code>, and Hono (patched in v4.11.4). The Best Answer Hub JWT Decoder shows the <code>alg</code> field in the decoded header so you can spot unexpected algorithm values instantly.',
+    a: 'Two critical JWT vulnerabilities stem from trusting the token\'s own <code>alg</code> header. The <strong>alg: none attack</strong> (unsecured JWTs, RFC 7519 §6) exploits servers that accept unsigned tokens when the header declares <code>"alg": "none"</code>, bypassing signature verification entirely. <strong>Algorithm confusion</strong> (RS256 → HS256, CVE-2015-9235 in <code>jsonwebtoken</code>) tricks a server configured for RSA verification into using the RSA public key as an HMAC secret, forging valid signatures with publicly available data. Both require server-side enforcement: always allowlist the expected algorithm in every <code>verify()</code> call. Vulnerable libraries have included <code>jsonwebtoken</code>, <code>PyJWT</code>, and Hono (patched in v4.11.4). The Best Answer Hub JWT Decoder shows the <code>alg</code> field in the decoded header so you can spot unexpected algorithm values instantly.',
   },
 ];
 
@@ -81,7 +81,7 @@ const seo = {
   description: 'Free online JWT decoder. Inspect header, payload, and expiry instantly in your browser. No signup, no data sent to servers.',
   url: '/tools/jwt-decoder/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -238,7 +238,7 @@ const seo = {
         return new TextDecoder().decode(bytes);
       }
       function decodeJwt() {
-        const token = jwtInput.value.trim();
+        const token = jwtInput.value.trim().replace(/^Bearer\s+/i, '');
         if (!token) { jwtHeader.textContent = ''; jwtPayload.textContent = ''; showError(jwtError, ''); jwtExpiry.textContent = ''; jwtSignature.textContent = ''; return; }
         const parts = token.split('.');
         if (parts.length !== 3) { showError(jwtError, 'Invalid JWT: expected 3 parts separated by dots'); jwtHeader.textContent = ''; jwtPayload.textContent = ''; jwtExpiry.textContent = ''; jwtSignature.textContent = ''; return; }
@@ -249,7 +249,7 @@ const seo = {
           jwtPayload.textContent = JSON.stringify(payload, null, 2);
           jwtSignature.textContent = 'Signature: ' + parts[2].substring(0, 20) + '… (' + parts[2].length + ' chars, not verified)';
           showError(jwtError, '');
-          if (payload.exp) {
+          if (payload && typeof payload.exp === 'number' && Math.abs(payload.exp) <= 8.64e12) {
             const expDate = new Date(payload.exp * 1000);
             const now = new Date();
             const diff = expDate - now;
@@ -261,7 +261,7 @@ const seo = {
               jwtExpiry.className = 'text-red-500 font-medium';
             }
           } else {
-            jwtExpiry.textContent = 'No expiration claim (exp) found';
+            jwtExpiry.textContent = payload && payload.exp !== undefined ? 'The exp claim is not a valid timestamp in seconds' : 'No expiration claim (exp) found';
             jwtExpiry.className = 'text-bae-muted';
           }
         } catch (e) {

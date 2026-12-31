@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-07-11T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -17,7 +17,7 @@ const faqs = [
     a: 'Many do read them, including at companies that don\'t require one, and a strong letter often tips the decision between two otherwise equally qualified candidates. The idea that cover letters are always ignored is a myth. A well-written, specific letter can measurably improve your odds of landing an interview call.',
   },
   {
-    q: 'How long should a cover letter be in 2025?',
+    q: 'How long should a cover letter be?',
     a: 'The consensus from hiring managers: 250–400 words across three to four paragraphs. Entry-level candidates should aim for 250–300 words; senior candidates can go up to 400. Under 200 words reads as low-effort; over 500 feels unfocused. Recruiters skim fast and often decide from the first line or two whether to keep reading, so your opening sentence carries most of the weight.',
   },
   {
@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'Do cover letters go through ATS systems, and do I need to include keywords?',
-    a: 'Often, yes. Many employers\' applicant tracking systems scan cover letters for keywords alongside resumes, so it is safest to assume yours will be parsed. Mirror exact phrases from the job posting in your cover letter, not synonyms. Include both the acronym and the full form (e.g., "Search Engine Optimisation (SEO)"). Weave keywords naturally into achievement sentences. Keyword stuffing boosts your ATS score but kills human readability once the letter is seen. Use the <a href="/tools/job-keyword-matcher/">Best Answer Hub Job Keyword Matcher</a> to identify which keywords from a job description are missing from your cover letter before you submit.',
+    a: 'Often, yes. Many employers\' applicant tracking systems scan cover letters for keywords alongside resumes, so it is safest to assume yours will be parsed. Upload the Word file to application portals: the PDF is an image of the page without selectable text. Mirror exact phrases from the job posting in your cover letter, not synonyms. Include both the acronym and the full form (e.g., "Search Engine Optimisation (SEO)"). Weave keywords naturally into achievement sentences. Keyword stuffing boosts your ATS score but kills human readability once the letter is seen. Use the <a href="/tools/job-keyword-matcher/">Best Answer Hub Job Keyword Matcher</a> to identify which keywords from a job description are missing from your cover letter before you submit.',
   },
   {
     q: 'How do I write a cover letter when I have no work experience at all?',
@@ -58,7 +58,7 @@ const faqs = [
   },
   {
     q: 'How do I address a cover letter when the job posting doesn\'t list the hiring manager\'s name?',
-    a: '"Dear Hiring Manager" is the universally accepted default and the safest choice. If you can find the hiring manager\'s name through LinkedIn or the company website, use it. Specificity signals research. Avoid "To Whom It May Concern" (dated and impersonal) and never use "Dear Sir/Madam" in 2025. If the role lists a department head, addressing the letter to that person\'s title is also appropriate.',
+    a: '"Dear Hiring Manager" is the universally accepted default and the safest choice. If you can find the hiring manager\'s name through LinkedIn or the company website, use it. Specificity signals research. Avoid "To Whom It May Concern" (dated and impersonal) and never use "Dear Sir/Madam". If the role lists a department head, addressing the letter to that person\'s title is also appropriate.',
   },
   {
     q: 'How do I personalise a cover letter without spending hours on each application?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Build professional cover letters for free. Live preview, PDF and Word export, no signup, no watermarks. Your data never leaves your browser.',
   url: '/tools/cover-letter-builder/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -159,7 +159,7 @@ const seo = {
                   <option value="Dear [Name],">Dear [Name],</option>
                   <option value="To Whom It May Concern,">To Whom It May Concern,</option>
                   <option value="Dear Recruitment Team,">Dear Recruitment Team,</option>
-                  <option value="Dear [Department] Team,">Dear [Department] Team,</option>
+                  <option value="Dear [Department] Team,">Dear Team,</option>
                   <option value="custom">— Custom —</option>
                 </select>
                 <input type="text" id="cl-salutation-custom" spellcheck="true" placeholder="Type custom salutation..." class="cl-input w-full mt-2 bg-bae-bg border border-bae-border rounded-bae-sm px-3.5 py-2.5 text-sm text-bae-ink focus:outline-none focus:ring-2 focus:ring-bae-primary/30 focus:border-bae-primary hidden" />
@@ -398,7 +398,7 @@ const seo = {
 
         // Your info top-right
         html += '<div style="text-align: right; margin-bottom: 24px;">';
-        const yourDisplayName = [y.title, y.name].filter(Boolean).join(' ');
+        const yourDisplayName = [y.name, y.title].filter(Boolean).join(', ');
         if (yourDisplayName) html += '<p style="font-weight: 700; font-size: 15px; margin: 0 0 2px 0; color: #111827;">' + escapeHtml(yourDisplayName) + '</p>';
         if (y.email) html += '<p style="margin: 0; color: #4b5563;">' + escapeHtml(y.email) + '</p>';
         if (y.phone) html += '<p style="margin: 0; color: #4b5563;">' + escapeHtml(y.phone) + '</p>';
@@ -413,7 +413,7 @@ const seo = {
 
         // Recipient
         html += '<div style="margin-bottom: 16px;">';
-        const recipientDisplayName = [r.title, r.name].filter(Boolean).join(' ');
+        const recipientDisplayName = [r.name, r.title].filter(Boolean).join(', ');
         if (recipientDisplayName) html += '<p style="margin: 0; color: #374151;">' + escapeHtml(recipientDisplayName) + '</p>';
         if (r.company) html += '<p style="margin: 0; color: #374151;">' + escapeHtml(r.company) + '</p>';
         if (r.address) html += '<p style="margin: 0; color: #374151; white-space: pre-wrap;">' + escapeHtml(r.address) + '</p>';
@@ -508,6 +508,9 @@ const seo = {
           data = defaultData();
           localStorage.removeItem(STORAGE_KEY);
           inputIds.forEach(id => setVal(id, ''));
+          setVal('cl-date', data.date);
+          setVal('cl-salutation', data.salutation);
+          setVal('cl-closing', data.closing);
           document.getElementById('cl-salutation-custom')?.classList.add('hidden');
           document.getElementById('cl-closing-custom')?.classList.add('hidden');
           renderPreview();
@@ -689,16 +692,15 @@ const seo = {
           const close = getClosing();
           const children = [];
 
-          function addText(text, opts = {}) {
-            children.push(new docx.Paragraph(Object.assign({ children: [new docx.TextRun(Object.assign({ text: text || '' }, opts))] }, opts.paragraph || {})));
-          }
+          // One run per line, so typed line breaks survive in Word.
+          const lines = (text) => text.split('\n').map((line, i) => new docx.TextRun({ text: line, break: i ? 1 : 0 }));
 
           // Your info (right aligned)
-          const yourDocxName = [y.title, y.name].filter(Boolean).join(' ');
+          const yourDocxName = [y.name, y.title].filter(Boolean).join(', ');
           if (yourDocxName) children.push(new docx.Paragraph({ text: yourDocxName, alignment: docx.AlignmentType.END, spacing: { after: 0 } }));
           if (y.email) children.push(new docx.Paragraph({ text: y.email, alignment: docx.AlignmentType.END, spacing: { after: 0 } }));
           if (y.phone) children.push(new docx.Paragraph({ text: y.phone, alignment: docx.AlignmentType.END, spacing: { after: 0 } }));
-          if (y.address) children.push(new docx.Paragraph({ text: y.address, alignment: docx.AlignmentType.END, spacing: { after: 0 } }));
+          if (y.address) children.push(new docx.Paragraph({ children: lines(y.address), alignment: docx.AlignmentType.END, spacing: { after: 0 } }));
           if (y.linkedin) children.push(new docx.Paragraph({ text: y.linkedin, alignment: docx.AlignmentType.END, spacing: { after: 120 } }));
           else if (yourDocxName || y.email || y.phone || y.address) children.push(new docx.Paragraph({ spacing: { after: 120 } }));
 
@@ -706,14 +708,14 @@ const seo = {
           if (data.date) children.push(new docx.Paragraph({ text: formatDate(data.date), spacing: { after: 80 } }));
 
           // Recipient
-          const recipientDocxName = [r.title, r.name].filter(Boolean).join(' ');
+          const recipientDocxName = [r.name, r.title].filter(Boolean).join(', ');
           if (recipientDocxName) children.push(new docx.Paragraph({ text: recipientDocxName, spacing: { after: 0 } }));
           if (r.company) children.push(new docx.Paragraph({ text: r.company, spacing: { after: 0 } }));
-          if (r.address) children.push(new docx.Paragraph({ text: r.address, spacing: { after: 80 } }));
+          if (r.address) children.push(new docx.Paragraph({ children: lines(r.address), spacing: { after: 80 } }));
           else if (recipientDocxName || r.company) children.push(new docx.Paragraph({ spacing: { after: 80 } }));
 
           // Subject
-          if (data.subject) children.push(new docx.Paragraph({ text: data.subject, spacing: { after: 80 }, children: [new docx.TextRun({ text: data.subject, bold: true })] }));
+          if (data.subject) children.push(new docx.Paragraph({ spacing: { after: 80 }, children: [new docx.TextRun({ text: data.subject, bold: true })] }));
 
           // Salutation
           if (sal) children.push(new docx.Paragraph({ text: sal, spacing: { after: 60 } }));
@@ -721,13 +723,13 @@ const seo = {
           // Body
           data.body.forEach(para => {
             if (para.trim()) {
-              children.push(new docx.Paragraph({ text: para.trim(), spacing: { after: 60 } }));
+              children.push(new docx.Paragraph({ children: lines(para.trim()), spacing: { after: 60 } }));
             }
           });
 
           // Closing
           if (close) children.push(new docx.Paragraph({ text: close, spacing: { after: 20 } }));
-          if (data.signature) children.push(new docx.Paragraph({ text: data.signature, spacing: { after: 20 }, children: [new docx.TextRun({ text: data.signature, bold: true })] }));
+          if (data.signature) children.push(new docx.Paragraph({ spacing: { after: 20 }, children: [new docx.TextRun({ text: data.signature, bold: true })] }));
 
           const doc = new docx.Document({
             sections: [{

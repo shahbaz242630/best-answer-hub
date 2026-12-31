@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: 'Is keyword stuffing on a resume detectable, and what happens if a recruiter spots it?',
-    a: 'Yes, modern ATS systems flag keyword density above roughly 3% as suspicious, and experienced recruiters instantly recognise a resume padded with buzzwords rather than written as a professional narrative. Resumes with unnaturally high keyword repetition score lower on recruiter-facing ranking screens. The Best Answer Hub Job Keyword Matcher shows your keyword distribution alongside your match score so you can optimise without crossing into stuffing territory.',
+    a: 'Yes, modern ATS systems flag keyword density above roughly 3% as suspicious, and experienced recruiters instantly recognise a resume padded with buzzwords rather than written as a professional narrative. Resumes with unnaturally high keyword repetition score lower on recruiter-facing ranking screens. The Best Answer Hub Job Keyword Matcher lists each missing term once alongside your match score, so you can add what is absent without repeating what is already there.',
   },
   {
     q: 'Why does my resume pass a keyword checker but I still get an automated rejection?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Compare any job description against your resume to find missing keywords. Improve your ATS match score instantly. 100% client-side, no signup, no data stored.',
   url: '/tools/job-keyword-matcher/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-05T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -281,14 +281,15 @@ const seo = {
 
       function cleanText(text) {
         return text.toLowerCase()
-          .replace(/[^\w\s]/g, ' ')
+          .replace(/c\+\+/g, ' cplusplus ').replace(/\bc#/g, ' csharp ').replace(/(^|[\s(,/]|asp)\.net\b/g, '$1 dotnet ')
+          .replace(/[^\p{L}\p{N}_\s]/gu, ' ')
           .replace(/\s+/g, ' ')
           .trim();
       }
 
       function extractKeywords(text) {
         const clean = cleanText(text);
-        const words = clean.split(' ').filter(w => w.length > 2 && !STOP_WORDS.has(w));
+        const words = clean.split(' ').filter(w => (w.length > 2 || (w.length === 2 && w !== 'co' && SKILL_TERMS.has(w))) && !STOP_WORDS.has(w));
 
         const freq = {};
         words.forEach(w => { freq[w] = (freq[w] || 0) + 1; });
@@ -349,15 +350,15 @@ const seo = {
         // mirrors how real ATS systems match (exact terms, not substrings),
         // avoiding false positives like "java" matching "javascript".
         function resumeHasKeyword(kw) {
-          const re = new RegExp('\\b' + kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b');
-          return re.test(resumeClean);
+          return (' ' + resumeClean + ' ').includes(' ' + kw + ' ');
         }
 
         const matched = [];
         const missing = [];
 
         jobKeywords.forEach(kw => {
-          if (resumeHasKeyword(kw)) matched.push(kw); else missing.push(kw);
+          const label = kw.replace(/cplusplus/g, 'c++').replace(/csharp/g, 'c#').replace(/dotnet/g, '.net');
+          if (resumeHasKeyword(kw)) matched.push(label); else missing.push(label);
         });
 
         const total = jobKeywords.length;

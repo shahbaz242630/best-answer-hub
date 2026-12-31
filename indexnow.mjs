@@ -70,8 +70,14 @@ const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
 // made every page look "changed" and re-submitted the whole site to IndexNow
 // (observed 2026-06-11: 4 deploys ≈ 450 submissions). Real content changes are
 // still detected; a pure asset-rename no longer is.
+// The help widget's tool list is embedded in every page too, so without the second
+// replace, editing one tool card would re-submit the whole site.
+// Changing this function changes every hash: bump the deploy-state cache key in ci.yml
+// so the baseline is rebuilt from the live site with the new rules.
 const normalizeHtml = (buf) =>
-  buf.toString('utf8').replace(/\/_astro\/[A-Za-z0-9._-]+\.(css|js)/g, '/_astro/asset.$1');
+  buf.toString('utf8')
+    .replace(/\/_astro\/[A-Za-z0-9._-]+\.(css|js)/g, '/_astro/asset.$1')
+    .replace(/const chatTools = \[\{.*?\}\];/, 'const chatTools = [];');
 
 export const hashHtml = (buf) => sha1(normalizeHtml(buf));
 

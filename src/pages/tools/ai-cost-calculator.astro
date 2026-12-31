@@ -15,11 +15,11 @@ const apiModelCount = apiPlatforms.reduce((n, p) => n + p.models.length, 0);
 const faqList = [
   {
     question: 'What is the Best Answer Hub AI Cost Calculator?',
-    answer: 'The Best Answer Hub AI Cost Calculator is a free, privacy-first browser tool that estimates your true monthly spend across AI subscriptions and API platforms. It covers ChatGPT, Claude, Cursor, GitHub Copilot, OpenAI API, DeepSeek, Kimi, and more than 20 models. Select your stack, choose usage presets or enter raw token counts, toggle between personal and business mode, and see your cost breakdown in USD, EUR, or GBP. Everything runs instantly in your browser. No signup, no server, no data collection.'
+    answer: 'The Best Answer Hub AI Cost Calculator is a free, privacy-first browser tool that estimates your true monthly spend across AI subscriptions and API platforms. It covers ChatGPT, Claude, Grok Build (formerly Cursor), GitHub Copilot, the OpenAI, Claude, and Gemini APIs, DeepSeek, Kimi, and more than 40 models. Select your stack, choose usage presets or enter raw token counts, toggle between personal and business mode, and see your cost breakdown in USD, EUR, or GBP. Everything runs instantly in your browser. No signup, no server, no data collection.'
   },
   {
     question: 'How accurate are these AI cost estimates?',
-    answer: 'Estimates are based on publicly published pricing verified in August 2026. Subscription costs are exact because they are fixed monthly fees. API costs depend on actual token counts, which vary by prompt length, context window usage, and retry behavior. The Best Answer Hub AI Cost Calculator adds a 15% buffer to all API estimates to account for real-world overage, so most users find the final bill falls within the predicted range.'
+    answer: 'Estimates are based on publicly published pricing verified in December 2026. Subscription costs are exact because they are fixed monthly fees. API costs depend on actual token counts, which vary by prompt length, context window usage, and retry behavior. The Best Answer Hub AI Cost Calculator adds a 15% buffer to all API estimates to account for real-world overage, so most users find the final bill falls within the predicted range.'
   },
   {
     question: 'What is the difference between subscription and API costs?',
@@ -30,12 +30,12 @@ const faqList = [
     answer: 'A typical vibe-coding session with an AI IDE like Cursor or GitHub Copilot uses 3,000 to 8,000 input tokens for code context and prompts, plus 2,000 to 4,000 output tokens for generated code. A deep research task analyzing large documents can consume 50,000 or more input tokens. The Best Answer Hub AI Cost Calculator includes preset profiles for common workflows so you do not need to count tokens manually.'
   },
   {
-    question: 'Why is Cursor cheaper with BYOK?',
-    answer: 'BYOK stands for Bring Your Own Key. When you use Cursor with BYOK, you pay Cursor\'s base subscription fee plus the direct API costs to Anthropic or OpenAI at raw token rates. Cursor\'s managed plans include bundled API credits that come with a markup. For light users, the bundled credits are enough. For heavy users who process millions of tokens per month, BYOK eliminates the markup and can reduce total cost by 30 to 60 percent.'
+    question: 'Is Cursor (now Grok Build) cheaper with BYOK?',
+    answer: 'BYOK stands for Bring Your Own Key. Cursor is now Grok Build, and with BYOK you pay its plan fee while your model provider bills the tokens. On individual plans those requests do not use up your included usage. Current plans already bill third-party models at API list price, so BYOK no longer lowers the token rate by itself. It mainly helps if you have negotiated rates, provider credits, or want one bill per provider.'
   },
   {
     question: 'How can I reduce my AI API bill by 50–90%?',
-    answer: 'Switch to smaller models for simple tasks: Claude Haiku 4.5 instead of Opus 4.7, or GPT-5.4 Nano instead of GPT-5.4. Enable prompt caching on Claude and OpenAI to reuse context without re-billing. Use batch APIs for non-urgent work to get 50% discounts. Keep prompts concise to reduce input tokens. For high-volume automation, DeepSeek V4 Flash costs $0.14 per million input tokens, making it the cheapest mainstream option. Together, these tactics typically cut API spend by half or more.'
+    answer: 'Switch to smaller models for simple tasks: Claude Haiku 5.5 instead of Opus 5.6, or GPT-6 Luna instead of GPT-6.2 Sol. Enable prompt caching on Claude and OpenAI to reuse context without re-billing. Use batch APIs for non-urgent work to get 50% discounts. Keep prompts concise to reduce input tokens. For high-volume automation, GPT-6 Luna and Claude Haiku 5.5 (prompts up to 100k tokens) both start at $0.10 per million input tokens. Together, these tactics typically cut API spend by half or more.'
   },
   {
     question: 'Does the calculator include VAT or sales tax?',
@@ -43,11 +43,11 @@ const faqList = [
   },
   {
     question: 'What is the cheapest AI model for high-volume tasks in 2026?',
-    answer: 'DeepSeek V4 Flash is the cheapest mainstream model at $0.14 per million input tokens and $0.28 per million output tokens. For OpenAI users, GPT-5.4 Nano costs $0.20 per million input tokens and $1.25 per million output tokens, though it has lower capability. Claude Haiku 4.5 is the most affordable Anthropic model at $1 per million input tokens and $5 per million output tokens. For pure cost efficiency on simple automation, DeepSeek V4 Flash offers the best price-to-performance ratio.'
+    answer: 'Of the models in this calculator, Gemini 2.5 Flash-Lite has the lowest list price at $0.10 per million input tokens and $0.40 per million output tokens, though Google limits it to existing Gemini 2.5 users. GPT-6 Luna and Claude Haiku 5.5 (for prompts up to 100,000 tokens) follow at $0.10 and $0.50. DeepSeek V4.1 Flash costs $0.15 and $0.60 off-peak and twice that at peak hours. The cheapest rate is not always the cheapest result, so compare the cost per finished task.'
   },
   {
     question: 'How often is the AI pricing data updated?',
-    answer: 'Pricing is reviewed and updated every 90 days. The current dataset was last verified on May 18, 2026. AI providers change rates frequently. OpenAI, Anthropic, and DeepSeek have all adjusted pricing within the past six months. Official pricing pages are monitored and the Best Answer Hub AI Cost Calculator is updated within one week of any announced change. Always verify on the provider\'s official site before signing annual contracts.'
+    answer: `The current dataset was last verified on ${verifiedOn}, against each provider\'s own pricing page. AI providers change rates often, sometimes several times in a quarter, so a price here can lag behind an announcement. Always verify on the provider\'s official site before signing annual contracts.`
   },
   {
     question: 'Can I use multiple AI tools at the same time?',
@@ -59,15 +59,15 @@ const faqList = [
   },
   {
     question: 'Are there free tiers for these AI tools?',
-    answer: 'Most platforms offer limited free tiers. ChatGPT Free has daily message caps. GitHub Copilot Free gives 2,000 code completions per month. Cursor Hobby is free for light individual use. DeepSeek provides starter API credits for new accounts. The calculator focuses on paid plans because free tiers are typically too restrictive for daily professional use, but they are excellent for testing before committing to a subscription.'
+    answer: 'Most platforms offer limited free tiers. ChatGPT Free has daily message caps. GitHub Copilot Free gives 2,000 code completions per month. Grok Build (formerly Cursor) has a free plan with limited use. The calculator focuses on paid plans because free tiers are typically too restrictive for daily professional use, but they are excellent for testing before committing to a subscription.'
   },
   {
     question: 'Which AI setup gives the best value for developers?',
-    answer: 'For solo developers, Cursor Pro at $20 per month plus Claude API via BYOK offers the best balance of IDE integration and raw token pricing. For teams, GitHub Copilot Business at $19 per seat provides the deepest IDE integration across VS Code, JetBrains, and Visual Studio. If you only need occasional code help, ChatGPT Plus at $20 per month is the cheapest entry point. The Best Answer Hub AI Cost Calculator lets you model each scenario side by side.'
+    answer: 'For solo developers, GitHub Copilot Pro at $10 per month is the cheapest paid coding plan here, while Claude Pro at $20 per month includes Claude Code. Grok Build Premium (formerly Cursor) costs $30 per month. For teams, GitHub Copilot Business at $19 per seat provides the deepest IDE integration across VS Code, JetBrains, and Visual Studio. If you only need occasional code help, a chat plan such as ChatGPT Plus at $20 per month may be enough. The Best Answer Hub AI Cost Calculator lets you model each scenario side by side.'
   },
   {
     question: 'How do I calculate API tokens for my project?',
-    answer: 'One token equals roughly 0.75 words in English. A 500-word email prompt uses about 667 input tokens. A 300-word response uses about 400 output tokens. The Best Answer Hub AI Cost Calculator includes presets for common workflows: vibe coding, document summarization, customer support automation, and research agents. Select the preset that matches your use case and the calculator auto-fills realistic token counts based on industry averages.'
+    answer: 'One token equals roughly 0.75 words in English. A 500-word email prompt uses about 667 input tokens. A 300-word response uses about 400 output tokens. The Best Answer Hub AI Cost Calculator includes presets for common workflows: light chat, content writing, vibe coding, code review, automation, and deep research. Select the preset that matches your use case and the calculator auto-fills realistic token counts based on industry averages.'
   },
   {
     question: 'Why is my Cursor or Claude bill so much higher than the subscription price?',
@@ -81,7 +81,7 @@ const seo = {
   url: '/tools/ai-cost-calculator/',
   type: 'WebPage' as const,
   datePublished: '2026-05-17T00:00:00+00:00',
-  dateModified: '2026-08-29T00:00:00+00:00',
+  dateModified: '2026-12-31T00:00:00+00:00',
   breadcrumbs: [
     { name: 'Home', url: '/' },
     { name: 'Tools', url: '/tools/' },
@@ -234,10 +234,10 @@ const seo = {
               <input type="checkbox" class="tool-check w-[18px] h-[18px] rounded border-bae-border text-bae-primary focus:ring-bae-primary" data-tool="cursor-byok" />
               <div class="flex-1">
                 <div class="flex items-center gap-2">
-                  <span class="font-semibold text-bae-ink text-sm">Cursor (BYOK)</span>
+                  <span class="font-semibold text-bae-ink text-sm">Grok Build, formerly Cursor (BYOK)</span>
                   <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-600 border border-amber-100">Hybrid</span>
                 </div>
-                <p class="text-xs text-bae-muted mt-0.5">Cursor subscription + your own API key for cheaper raw token rates.</p>
+                <p class="text-xs text-bae-muted mt-0.5">Editor subscription + your own API key, billed by your model provider. Teams plans may add $0.25 per million tokens, not included here.</p>
               </div>
             </label>
             <div class="tool-config hidden px-4 pb-4 pt-0 border-t border-bae-border-light">
@@ -246,10 +246,11 @@ const seo = {
                   <div>
                     <label class="block text-xs font-medium text-bae-muted mb-1.5">Cursor Plan</label>
                     <select class="cursor-tier w-full text-sm border border-bae-border rounded-bae-sm px-3 py-2 bg-white focus:outline-none focus:border-bae-primary">
-                      <option value="cursor-pro" data-price="20">Pro — $20/mo</option>
-                      <option value="cursor-pro-plus" data-price="60">Pro+ — $60/mo</option>
+                      <option value="cursor-premium" data-price="30">Premium — $30/mo</option>
+                      <option value="cursor-super" data-price="100">Super — $100/mo</option>
                       <option value="cursor-ultra" data-price="200">Ultra — $200/mo</option>
-                      <option value="cursor-business" data-price="40">Business — $40/seat</option>
+                      <option value="cursor-business" data-price="30">Teams (Premium seat) — $30/seat</option>
+                      <option value="cursor-pro" data-price="20">Legacy Cursor Pro — $20/mo</option>
                     </select>
                   </div>
                   <div class="cursor-seats-wrapper">
@@ -271,33 +272,42 @@ const seo = {
                     {/* Every option carries data-provider so the provider switch scales past two
                         vendors. It replaced a boolean `openai-option` class that could only ever
                         express "OpenAI or not". Prices are per 1M tokens, verified against each
-                        vendor's own pricing page on 2026-08-29. */}
+                        vendor's own pricing page on 2026-12-31. */}
                     <select class="cursor-api-model w-full text-sm border border-bae-border rounded-bae-sm px-3 py-2 bg-white focus:outline-none focus:border-bae-primary">
-                      <option value="opus-5" data-provider="claude" data-input="5.0" data-output="25.0">Claude Opus 5</option>
-                      <option value="sonnet-5" data-provider="claude" data-input="2.0" data-output="10.0">Claude Sonnet 5</option>
-                      <option value="fable-5" data-provider="claude" data-input="10.0" data-output="50.0">Claude Fable 5</option>
-                      <option value="opus-4-8" data-provider="claude" data-input="5.0" data-output="25.0">Claude Opus 4.8</option>
-                      <option value="opus-4-7" data-provider="claude" data-input="5.0" data-output="25.0">Claude Opus 4.7</option>
-                      <option value="sonnet-4-6" data-provider="claude" data-input="3.0" data-output="15.0">Claude Sonnet 4.6</option>
-                      <option value="haiku-4-5" data-provider="claude" data-input="1.0" data-output="5.0">Claude Haiku 4.5</option>
-                      <option value="gpt-5-6-sol" data-provider="openai" data-input="4.0" data-output="20.0" class="hidden">GPT-5.6 Sol</option>
-                      <option value="gpt-5-6-terra" data-provider="openai" data-input="2.0" data-output="12.0" class="hidden">GPT-5.6 Terra</option>
+                      <option value="opus-5-6" data-provider="claude" data-input="4" data-output="20">Claude Opus 5.6</option>
+                      <option value="sonnet-5-6" data-provider="claude" data-input="2" data-output="10">Claude Sonnet 5.6</option>
+                      <option value="haiku-5-5" data-provider="claude" data-input="0.1" data-output="0.5">Claude Haiku 5.5 (≤100k)</option>
+                      <option value="fable-5-2" data-provider="claude" data-input="8" data-output="40">Claude Fable 5.2</option>
+                      <option value="opus-5-5" data-provider="claude" data-input="4" data-output="20">Claude Opus 5.5</option>
+                      <option value="sonnet-5-5" data-provider="claude" data-input="2" data-output="10">Claude Sonnet 5.5</option>
+                      <option value="fable-5-1" data-provider="claude" data-input="10" data-output="50">Claude Fable 5.1</option>
+                      <option value="opus-5" data-provider="claude" data-input="5" data-output="25">Claude Opus 5</option>
+                      <option value="sonnet-5" data-provider="claude" data-input="2" data-output="10">Claude Sonnet 5</option>
+                      <option value="fable-5" data-provider="claude" data-input="10" data-output="50">Claude Fable 5</option>
+                      <option value="opus-4-8" data-provider="claude" data-input="5" data-output="25">Claude Opus 4.8</option>
+                      <option value="opus-4-7" data-provider="claude" data-input="5" data-output="25">Claude Opus 4.7</option>
+                      <option value="sonnet-4-6" data-provider="claude" data-input="3" data-output="15">Claude Sonnet 4.6</option>
+                      <option value="haiku-4-5" data-provider="claude" data-input="1" data-output="5">Claude Haiku 4.5</option>
+                      <option value="gpt-6-3-astra" data-provider="openai" data-input="8" data-output="40" class="hidden">GPT-6.3 Astra</option>
+                      <option value="gpt-6-2-sol" data-provider="openai" data-input="2" data-output="10" class="hidden">GPT-6.2 Sol</option>
+                      <option value="gpt-6-1-terra" data-provider="openai" data-input="1" data-output="5" class="hidden">GPT-6.1 Terra</option>
+                      <option value="gpt-6-luna" data-provider="openai" data-input="0.1" data-output="0.5" class="hidden">GPT-6 Luna</option>
+                      <option value="gpt-5-6-sol" data-provider="openai" data-input="5" data-output="30" class="hidden">GPT-5.6 Sol</option>
+                      <option value="gpt-5-6-terra" data-provider="openai" data-input="2" data-output="12" class="hidden">GPT-5.6 Terra</option>
                       <option value="gpt-5-6-luna" data-provider="openai" data-input="0.2" data-output="1.2" class="hidden">GPT-5.6 Luna</option>
-                      <option value="gpt-5-5" data-provider="openai" data-input="5.0" data-output="30.0" class="hidden">GPT-5.5</option>
-                      <option value="gpt-5-4" data-provider="openai" data-input="2.5" data-output="15.0" class="hidden">GPT-5.4</option>
+                      <option value="gpt-5-5" data-provider="openai" data-input="5" data-output="30" class="hidden">GPT-5.5</option>
+                      <option value="gpt-5-4" data-provider="openai" data-input="2.5" data-output="15" class="hidden">GPT-5.4</option>
                       <option value="gpt-5-4-mini" data-provider="openai" data-input="0.75" data-output="4.5" class="hidden">GPT-5.4 mini</option>
-                      <option value="gpt-5" data-provider="openai" data-input="1.25" data-output="10.0" class="hidden">GPT-5</option>
-                      <option value="gpt-5-mini" data-provider="openai" data-input="0.25" data-output="2.0" class="hidden">GPT-5 mini</option>
-                      <option value="gpt-5-nano" data-provider="openai" data-input="0.05" data-output="0.4" class="hidden">GPT-5 nano</option>
-                      <option value="gpt-4o" data-provider="openai" data-input="2.5" data-output="10.0" class="hidden">GPT-4o</option>
-                      <option value="o3" data-provider="openai" data-input="2.0" data-output="8.0" class="hidden">o3</option>
-                      <option value="o3-mini" data-provider="openai" data-input="1.1" data-output="4.4" class="hidden">o3-mini</option>
-                      <option value="gemini-3-1-pro" data-provider="gemini" data-input="2.0" data-output="12.0" class="hidden">Gemini 3.1 Pro (≤200k)</option>
-                      <option value="gemini-3-7-flash" data-provider="gemini" data-input="0.75" data-output="3.75" class="hidden">Gemini 3.7 Flash</option>
-                      <option value="gemini-3-5-flash" data-provider="gemini" data-input="1.5" data-output="9.0" class="hidden">Gemini 3.5 Flash</option>
+                      <option value="gpt-5-4-nano" data-provider="openai" data-input="0.2" data-output="1.25" class="hidden">GPT-5.4 Nano</option>
+                      <option value="gemini-4-carbon" data-provider="gemini" data-input="4" data-output="20" class="hidden">Gemini Carbon</option>
+                      <option value="gemini-4-neon" data-provider="gemini" data-input="3" data-output="15" class="hidden">Gemini Neon</option>
+                      <option value="gemini-helium" data-provider="gemini" data-input="1.5" data-output="7.5" class="hidden">Gemini Helium</option>
+                      <option value="gemini-4-hydrogen" data-provider="gemini" data-input="1.5" data-output="7.5" class="hidden">Gemini Hydrogen</option>
+                      <option value="gemini-3-8-flash" data-provider="gemini" data-input="1.5" data-output="7.5" class="hidden">Gemini 3.8 Flash</option>
+                      <option value="gemini-3-6-flash" data-provider="gemini" data-input="1.5" data-output="7.5" class="hidden">Gemini 3.6 Flash</option>
+                      <option value="gemini-3-1-pro" data-provider="gemini" data-input="2" data-output="12" class="hidden">Gemini 3.1 Pro (≤200k)</option>
                       <option value="gemini-3-5-flash-lite" data-provider="gemini" data-input="0.3" data-output="2.5" class="hidden">Gemini 3.5 Flash-Lite</option>
-                      <option value="gemini-2-5-pro" data-provider="gemini" data-input="1.25" data-output="10.0" class="hidden">Gemini 2.5 Pro (≤200k)</option>
-                      <option value="gemini-2-5-flash" data-provider="gemini" data-input="0.3" data-output="2.5" class="hidden">Gemini 2.5 Flash</option>
+                      <option value="gemini-3-1-flash-lite" data-provider="gemini" data-input="0.25" data-output="1.5" class="hidden">Gemini 3.1 Flash-Lite</option>
                       <option value="gemini-2-5-flash-lite" data-provider="gemini" data-input="0.1" data-output="0.4" class="hidden">Gemini 2.5 Flash-Lite</option>
                     </select>
                   </div>
@@ -345,7 +355,7 @@ const seo = {
           <div class="bg-bae-card border border-bae-border rounded-bae p-5 shadow-bae-sm">
             <h3 class="text-xs font-bold uppercase tracking-[0.08em] text-bae-muted mb-3">Breakdown</h3>
             <div id="breakdown-list" class="space-y-2">
-              <p class="text-sm text-bae-muted">Select tools and click Calculate to see your breakdown.</p>
+              <p class="text-sm text-bae-muted">Select tools to see your breakdown.</p>
             </div>
           </div>
 
@@ -425,7 +435,7 @@ const seo = {
       </div>
 
       <div class="mt-4 text-xs text-bae-muted">
-        * Approximate conversion rates: €1 = $1.09, £1 = $1.27. Rates updated May 2026.
+        * Approximate conversion rates: €1 = $1.06, £1 = $1.27, from European Central Bank reference rates of 30 December 2026.
       </div>
     </div>
   </section>
@@ -473,19 +483,19 @@ const seo = {
           <div class="text-xs font-semibold text-bae-muted uppercase tracking-wider mb-2">Solo Developer</div>
           <div class="text-2xl font-bold text-bae-ink mb-1">$50 – $120</div>
           <div class="text-sm text-bae-muted mb-3">/ month</div>
-          <p class="text-sm text-bae-muted leading-relaxed">Cursor Pro ($20) or Copilot Pro ($10), ChatGPT Plus ($20), occasional Claude API calls for side projects. Heavy agentic use can push this to $200+ in busy months.</p>
+          <p class="text-sm text-bae-muted leading-relaxed">Grok Build Premium ($30, formerly Cursor) or Copilot Pro ($10), ChatGPT Plus ($20), occasional Claude API calls for side projects. Heavy agentic use can push this to $200+ in busy months.</p>
         </div>
         <div class="bg-bae-card border border-bae-border rounded-bae p-5">
           <div class="text-xs font-semibold text-bae-muted uppercase tracking-wider mb-2">Small Team (5 people)</div>
           <div class="text-2xl font-bold text-bae-ink mb-1">$300 – $900</div>
           <div class="text-sm text-bae-muted mb-3">/ month</div>
-          <p class="text-sm text-bae-muted leading-relaxed">Copilot Business ($19 × 5), shared ChatGPT/Claude seats, one or two Cursor Pro accounts, light API automation. Mixed stacks with agentic workflows scale fast.</p>
+          <p class="text-sm text-bae-muted leading-relaxed">Copilot Business ($19 × 5), shared ChatGPT/Claude seats, one or two Grok Build accounts, light API automation. Mixed stacks with agentic workflows scale fast.</p>
         </div>
         <div class="bg-bae-card border border-bae-border rounded-bae p-5">
           <div class="text-xs font-semibold text-bae-muted uppercase tracking-wider mb-2">Growing Team (20 people)</div>
           <div class="text-2xl font-bold text-bae-ink mb-1">$2,000 – $8,000</div>
           <div class="text-sm text-bae-muted mb-3">/ month</div>
-          <p class="text-sm text-bae-muted leading-relaxed">Copilot Enterprise + Cursor Business for power users + Claude Code/API for backend agents. A 20-dev team with 10 heavy agentic users can hit $5K–$14K in peak months.</p>
+          <p class="text-sm text-bae-muted leading-relaxed">Copilot Enterprise + Grok Build Teams for power users + Claude Code/API for backend agents. A 20-dev team with 10 heavy agentic users can hit $5K–$14K in peak months.</p>
         </div>
       </div>
       <p class="text-xs text-bae-muted mt-4">Estimates include a 15% API buffer for real-world overage. Actual costs vary by usage intensity, model choice, and team workflow.</p>
@@ -630,8 +640,8 @@ const seo = {
           const modelOption = modelSelect.options[modelSelect.selectedIndex];
           const inputRate = parseFloat(modelOption.dataset.input);
           const outputRate = parseFloat(modelOption.dataset.output);
-          const inputTokens = parseInt(card.querySelector('.tool-input-tokens').value || '0', 10);
-          const outputTokens = parseInt(card.querySelector('.tool-output-tokens').value || '0', 10);
+          const inputTokens = Math.max(0, parseInt(card.querySelector('.tool-input-tokens').value || '0', 10));
+          const outputTokens = Math.max(0, parseInt(card.querySelector('.tool-output-tokens').value || '0', 10));
           const monthly = ((inputTokens / 1e6) * inputRate + (outputTokens / 1e6) * outputRate) * 1.15; // 15% buffer
           totalMonthly += monthly;
           breakdown.push({
@@ -652,7 +662,7 @@ const seo = {
             const subPrice = parseFloat(tierOption.dataset.price);
             const seats = parseInt(cursorByokCard.querySelector('.cursor-seats')?.value || '1', 10);
             const isBusiness = tierOption.value === 'cursor-business';
-            const seatCount = (currentMode === 'business' || isBusiness) ? seats : (isBusiness ? seats : 1);
+            const seatCount = isBusiness ? seats : 1;
             const subMonthly = subPrice * seatCount;
             totalMonthly += subMonthly;
             if (isBusiness || currentMode === 'business') totalSeats += seatCount;
@@ -661,13 +671,13 @@ const seo = {
             const modelOption = modelSelect.options[modelSelect.selectedIndex];
             const inputRate = parseFloat(modelOption.dataset.input);
             const outputRate = parseFloat(modelOption.dataset.output);
-            const inputTokens = parseInt(cursorByokCard.querySelector('.cursor-input-tokens').value || '0', 10);
-            const outputTokens = parseInt(cursorByokCard.querySelector('.cursor-output-tokens').value || '0', 10);
+            const inputTokens = Math.max(0, parseInt(cursorByokCard.querySelector('.cursor-input-tokens').value || '0', 10));
+            const outputTokens = Math.max(0, parseInt(cursorByokCard.querySelector('.cursor-output-tokens').value || '0', 10));
             const apiMonthly = ((inputTokens / 1e6) * inputRate + (outputTokens / 1e6) * outputRate) * 1.15;
             totalMonthly += apiMonthly;
 
             breakdown.push({
-              name: 'Cursor (BYOK)',
+              name: 'Grok Build / Cursor (BYOK)',
               plan: tierOption.text.split('—')[0].trim() + ' + ' + modelOption.text.split('(')[0].trim(),
               monthly: subMonthly + apiMonthly,
               detail: `Sub ${seatCount} seat${seatCount>1?'s':''} + API ${(inputTokens/1e6).toFixed(2)}M/${(outputTokens/1e6).toFixed(2)}M`
@@ -976,7 +986,7 @@ const seo = {
           const seatsWrapper = card.querySelector('.tool-seats-wrapper');
           if (!tierSelect || !seatsWrapper) return;
           const perSeat = tierSelect.options[tierSelect.selectedIndex].dataset.perSeat === 'true';
-          if (perSeat || currentMode === 'business') {
+          if (perSeat) {
             seatsWrapper.classList.remove('hidden');
           } else {
             seatsWrapper.classList.add('hidden');
@@ -995,7 +1005,7 @@ const seo = {
         cursorTier.addEventListener('change', () => {
           const isBusiness = cursorTier.value === 'cursor-business';
           const wrapper = document.querySelector('.cursor-seats-wrapper');
-          if (isBusiness || currentMode === 'business') {
+          if (isBusiness) {
             wrapper.classList.remove('hidden');
           } else {
             wrapper.classList.add('hidden');

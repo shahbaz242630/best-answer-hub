@@ -4,7 +4,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -57,7 +57,7 @@ const faqs = [
   },
   {
     q: 'Can I format SQL for specific databases like Amazon Redshift or Snowflake?',
-    a: 'While the Best Answer Hub SQL Formatter does not have dedicated Redshift or Snowflake modes, both platforms are largely compatible with PostgreSQL syntax. Select "PostgreSQL" from the dialect dropdown for Redshift queries. This handles most Redshift-specific syntax correctly. For Snowflake, PostgreSQL mode also works well for standard SQL, though some Snowflake-specific constructs like VARIANT columns and semi-structured data functions may not format perfectly. For BigQuery, select "Standard SQL" for the best results with its array and struct syntax.',
+    a: 'While the Best Answer Hub SQL Formatter does not have dedicated Redshift or Snowflake modes, both platforms are largely compatible with PostgreSQL syntax. Select "PostgreSQL" from the dialect dropdown for Redshift queries. This handles most Redshift-specific syntax correctly. For Snowflake, PostgreSQL mode also works well for standard SQL, though some Snowflake-specific constructs like VARIANT columns and semi-structured data functions may not format perfectly. There is no BigQuery mode either; simple queries usually format well in MySQL mode, which also uses backtick identifiers.',
   },
   {
     q: 'Why should I use this instead of sqlformat.org?',
@@ -80,7 +80,7 @@ const seo = {
   description: 'Free SQL formatter and validator. Beautify and minify PostgreSQL, MySQL, SQLite, and SQL Server queries in your browser. No signup.',
   url: '/developer-toolbox/sql-formatter/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-06-03T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -334,7 +334,8 @@ const seo = {
           while (j < sql.length && /[a-zA-Z0-9_$]/.test(sql[j])) j++;
           const word = sql.slice(i, j);
           if (kwSet.has(word.toUpperCase())) {
-            result += '<span class="text-bae-accent font-semibold">' + escapeHtml(word.toUpperCase()) + '</span>';
+            // sql-formatter already upper-cases real keywords; changing words here would rename columns
+            result += '<span class="text-bae-accent font-semibold">' + escapeHtml(word) + '</span>';
           } else {
             result += escapeHtml(word);
           }
@@ -346,6 +347,28 @@ const seo = {
         i++;
       }
       return result;
+    }
+
+    // Dialect-specific text that must be left alone: returns the index after it, or 0
+    function skipDialectToken(sql, i) {
+      const dialect = dialectEl.value;
+      const rest = sql.slice(i, i + 80);
+      const until = (close) => { const end = sql.indexOf(close, i + 1); return end === -1 ? 0 : end + close.length; };
+      if (dialect === 'mysql') {
+        if (sql[i] === '#') { const end = sql.indexOf('\n', i); return end === -1 ? sql.length : end; }
+        if (sql[i] === "'" || sql[i] === '"') {
+          for (let j = i + 1; j < sql.length; j++) {
+            if (sql[j] === '\\') j++;
+            else if (sql[j] === sql[i]) { if (sql[j + 1] === sql[i]) j++; else return j + 1; }
+          }
+          return 0;
+        }
+      }
+      if (sql[i] === '`' && dialect !== 'postgresql') return until('`');
+      if (sql[i] === '[' && dialect === 'tsql') return until(']');
+      const tag = dialect === 'postgresql' && sql[i] === '$' && rest.match(/^\$(?:[A-Za-z_]\w*)?\$/);
+      if (tag) { const end = sql.indexOf(tag[0], i + tag[0].length); return end === -1 ? 0 : end + tag[0].length; }
+      return 0;
     }
 
     function validateBasic(sql) {
@@ -360,6 +383,8 @@ const seo = {
             inQuote = false;
           }
         } else {
+          const skipTo = skipDialectToken(sql, i);
+          if (skipTo) { i = skipTo - 1; continue; }
           if (ch === '-' && sql[i + 1] === '-') {
             // Line comment: skip to end of line so quotes/parens inside are ignored
             while (i < sql.length && sql[i] !== '\n') i++;
@@ -405,6 +430,22 @@ const seo = {
             if (sql[i + 1] === quoteChar) { out += sql[i + 1]; i++; continue; }
             inQuote = false;
           }
+        } else if (skipDialectToken(sql, i)) {
+          const end = skipDialectToken(sql, i);
+          const token = sql.slice(i, end);
+          out += token[0] === '#' ? '/* ' + token.slice(1).replace(/\*\//g, '* /').trim() + ' */' : token;
+          i = end - 1;
+        } else if (ch === '-' && sql[i + 1] === '-') {
+          // On one line a -- comment would swallow the rest of the query, so make it a block comment
+          let end = sql.indexOf('\n', i);
+          if (end === -1) end = sql.length;
+          out += '/* ' + sql.slice(i + 2, end).replace(/\*\//g, '* /').trim() + ' */';
+          i = end - 1;
+        } else if (ch === '/' && sql[i + 1] === '*') {
+          let end = sql.indexOf('*/', i + 2);
+          end = end === -1 ? sql.length : end + 2;
+          out += sql.slice(i, end);
+          i = end - 1;
         } else if (ch === "'" || ch === '"') {
           inQuote = true; quoteChar = ch; out += ch;
         } else if (/\s/.test(ch)) {
@@ -441,6 +482,7 @@ const seo = {
           tabWidth: 2,
           keywordCase: 'upper',
           linesBetweenQueries: 2,
+          paramTypes: { custom: [{ regex: String.raw`%\(\w+\)s` }] }, // Python driver placeholders
         });
 
         if (minify) {

@@ -5,16 +5,16 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-07-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
     q: 'What is the Best Answer Hub AI Chat Archive Viewer?',
-    a: 'The Best Answer Hub AI Chat Archive Viewer is a free browser tool that opens the data-export ZIP from ChatGPT or Claude. Drop the file in and every conversation becomes readable again: browse them like the original chat, search all of them at once, and save any chat as PDF, Word, or Markdown. Everything runs on your device, with no upload and no signup. Updated July 2026.',
+    a: 'The Best Answer Hub AI Chat Archive Viewer is a free browser tool that opens the data-export ZIP from ChatGPT or Claude. Drop the file in and every conversation becomes readable again: browse them like the original chat, search all of them at once, and save any chat as PDF, Word, or Markdown. Everything runs on your device, with no upload and no signup. Updated December 2026.',
   },
   {
     q: 'How do I export my ChatGPT history in the first place?',
-    a: 'In ChatGPT, open Settings, then Data controls, then Export data. OpenAI emails a download link that can take anywhere from minutes to a few days to arrive on large accounts, and the link expires 24 hours after it lands, so download the ZIP promptly. Then drop that ZIP straight into the Best Answer Hub AI Chat Archive Viewer, no unzipping needed.',
+    a: 'In ChatGPT, open Settings, then Data controls, then Export data. OpenAI sends a download link that can take up to 7 days to arrive, and it expires 24 hours after you receive it, so download the ZIP promptly. Self-service export is not available in ChatGPT Business or Enterprise workspaces. Then drop that ZIP straight into the Best Answer Hub AI Chat Archive Viewer, no unzipping needed.',
   },
   {
     q: 'What do I do with the conversations.json file? It looks unreadable.',
@@ -22,7 +22,7 @@ const faqs = [
   },
   {
     q: 'Is it safe to upload my ChatGPT or Claude export to a viewer website?',
-    a: 'Treat an export like a sensitive document: it can contain names, phone numbers, API keys, pasted contracts, and personal history. The Best Answer Hub AI Chat Archive Viewer never uploads anything. Parsing happens inside your browser, which you can verify by watching the Network tab or going offline before loading the file. Viewer sites that require an account keep your history on their servers instead.',
+    a: 'Treat an export like a sensitive document: it can contain names, phone numbers, API keys, pasted contracts, and personal history. The Best Answer Hub AI Chat Archive Viewer never uploads anything. Parsing happens inside your browser, which you can verify by watching the Network tab while the file loads. Viewer sites that require an account keep your history on their servers instead.',
   },
   {
     q: 'Why does the chat.html file in my export crash my browser?',
@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: 'Does it work with Claude exports too?',
-    a: 'Yes. Claude\'s export (Settings, then Privacy, then Export data) delivers a ZIP whose conversations.json has no built-in reader at all. The Best Answer Hub AI Chat Archive Viewer auto-detects the Claude format, including pasted-document attachments whose text is preserved in the export. You can even drop your ChatGPT and Claude archives in together and browse both as one searchable library.',
+    a: 'Yes. Claude\'s export (Settings, then Privacy, then Export data, on the web or desktop app, not mobile) delivers a ZIP whose conversations.json has no built-in reader at all. The Best Answer Hub AI Chat Archive Viewer auto-detects the Claude format, including pasted-document attachments whose text is preserved in the export. You can even drop your ChatGPT and Claude archives in together and browse both as one searchable library.',
   },
   {
     q: 'Why is my ChatGPT export so big?',
@@ -62,7 +62,7 @@ const faqs = [
   },
   {
     q: 'Is anything stored after I close the tab?',
-    a: 'No. The archive is held in your browser\'s memory only while the page is open; closing or refreshing the tab clears everything, and nothing was ever transmitted, cached, or logged anywhere. Your export ZIP on disk stays untouched, so you can re-open it in the Best Answer Hub AI Chat Archive Viewer whenever you need it, even fully offline.',
+    a: 'No. The archive is held in your browser\'s memory only while the page is open; closing or refreshing the tab clears everything, and nothing was ever transmitted, cached, or logged anywhere. Your export ZIP on disk stays untouched, so you can re-open it in the Best Answer Hub AI Chat Archive Viewer whenever you need it.',
   },
   {
     q: 'My export download link expired. Do I have to start over?',
@@ -81,7 +81,7 @@ const seo = {
   description: 'Free viewer for ChatGPT and Claude data exports. Drop the ZIP to browse and search every chat, then save any conversation as PDF, Word, or Markdown. No upload.',
   url: '/tools/ai-chat-archive-viewer/',
   type: 'WebPage' as const,
-  datePublished: today,
+  datePublished: '2026-07-13T00:00:00+00:00',
   dateModified: today,
   breadcrumbs: [
     { name: 'Home', url: '/' },
@@ -128,7 +128,7 @@ const seo = {
           <button type="button" id="open-btn" class="w-full bg-bae-primary text-white text-sm font-semibold py-3 rounded-bae-sm hover:bg-bae-accent transition-colors">
             Open Archive
           </button>
-          <p class="text-[11px] text-bae-muted mt-2 text-center">Everything runs locally: you can even go offline first.</p>
+          <p class="text-[11px] text-bae-muted mt-2 text-center">Everything runs locally in your browser. Nothing is uploaded.</p>
         </div>
 
         <!-- Progress -->
@@ -787,7 +787,19 @@ const seo = {
         holder.style.background = '#ffffff';
         holder.style.padding = '0';
         holder.innerHTML = printableHtml(c, { images: true });
+        holder.style.setProperty('hyphens', 'none');
         document.body.appendChild(holder);
+        // html2canvas does not draw blob: images, so inline them first
+        await Promise.all(Array.from(holder.querySelectorAll('img')).map(async (im) => {
+          try {
+            await im.decode();
+            const cv = document.createElement('canvas');
+            cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+            cv.getContext('2d')!.drawImage(im, 0, 0);
+            im.src = cv.toDataURL('image/png');
+            await im.decode();
+          } catch (e) { /* leave this image out */ }
+        }));
         await (window as any).html2pdf().set({
           margin: [10, 10, 12, 10],
           filename: P.safeFileName(c.title, {}) + '.pdf',
