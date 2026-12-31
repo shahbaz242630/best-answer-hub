@@ -1439,7 +1439,7 @@ export const playbooks: PlaybookMeta[] = [
     href: '/playbooks/binance-hack-explained/',
     badge: 'Security',
     title: 'The Binance Hack: What the $6.3B Theft Means for You',
-    description: 'Binance lost about $6.3 billion in the largest crypto theft on record by value at the time. What is confirmed, whether your money is safe or insured, and the scams to expect next.',
+    description: 'Binance lost about $6.3 billion in the largest crypto theft on record by value at the time. What is confirmed, whether your money is safe or insured, and the scams to avoid.',
     meta: '~14 min read • News explainer',
     icon: '🚨',
     live: true,
