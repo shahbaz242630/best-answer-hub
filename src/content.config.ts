@@ -1,13 +1,15 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const articles = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/articles' }),
   schema: z.object({
     title: z.string().min(10).max(120),
     category: z.string(),
     description: z.string().min(50).max(300),
-    lastUpdated: z.string().date(),
-    publishedDate: z.string().date(),
+    lastUpdated: z.iso.date(),
+    publishedDate: z.iso.date(),
     author: z.string().default('Best Answer Hub Editorial Team'),
     affiliateDisclosure: z.boolean().default(true),
     primaryKeyword: z.string(),
@@ -26,11 +28,11 @@ const articles = defineCollection({
 });
 
 const affiliatePrograms = defineCollection({
-  type: 'data',
+  loader: glob({ pattern: '**/*.json', base: './src/content/affiliate-programs' }),
   schema: z.object({
     name: z.string(),
     category: z.string(),
-    programUrl: z.string().url(),
+    programUrl: z.url(),
     commissionRate: z.string(),
     commissionType: z.enum(['recurring', 'one-time', 'pay-per-lead', 'hybrid']),
     cookieDuration: z.string(),
@@ -40,7 +42,7 @@ const affiliatePrograms = defineCollection({
     approvalDifficulty: z.enum(['easy', 'moderate', 'hard']).default('moderate'),
     active: z.boolean().default(true),
     notes: z.string().optional(),
-    lastVerified: z.string().date(),
+    lastVerified: z.iso.date(),
   }),
 });
 
