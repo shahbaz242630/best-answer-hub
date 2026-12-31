@@ -1,6 +1,6 @@
 ﻿# Best Answer Hub
 
-Source for **[www.bestanswerhub.com](https://www.bestanswerhub.com)**: free, private, in-browser tools, calculators and plain-English playbooks. A static [Astro](https://astro.build) 5 + Tailwind CSS site.
+Source for **[www.bestanswerhub.com](https://www.bestanswerhub.com)**: free, private, in-browser tools, calculators and plain-English playbooks. A static [Astro](https://astro.build) 7 + Tailwind CSS site.
 
 ## Privacy by design
 
