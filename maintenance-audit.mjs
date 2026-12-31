@@ -41,10 +41,11 @@ function walk(dir, filterExt = null, out = []) {
 }
 const read = (f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } };
 const decode = (s) => s
-  .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
-  .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&nbsp;/g, ' ');
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&nbsp;/g, ' ')
+  .replace(/&amp;/g, '&'); // last, so "&amp;lt;" decodes once, not twice
 const stripScripts = (html) => html
-  .replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ');
+  .replace(/<script\b[\s\S]*?<\/script\b[^>]*>/gi, ' ').replace(/<style\b[\s\S]*?<\/style\b[^>]*>/gi, ' ');
 const headOf = (html) => html.match(/<head[\s\S]*?<\/head>/i)?.[0] || html;
 const routeOf = (htmlPath) => {
   // dist/tools/foo/index.html -> /tools/foo/   ;  dist/index.html -> /
