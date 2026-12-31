@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -38,7 +38,7 @@ const faqs = [
   },
   {
     q: 'What is JSON-LD structured data?',
-    a: 'JSON-LD (JavaScript Object Notation for Linked Data) is a script block you add to your HTML <code>&lt;head&gt;</code> that helps search engines understand the context of your content. It powers rich snippets in search results: star ratings, FAQ dropdowns, product prices, and event dates. The most common types are WebPage, Article, Organization, and FAQPage. Pages with structured data can earn up to 30 percent higher click-through rates because they stand out visually. The Best Answer Hub Meta Tag Generator produces a clean JSON-LD WebPage or Article snippet you can copy and paste.',
+    a: 'JSON-LD (JavaScript Object Notation for Linked Data) is a script block you add to your HTML <code>&lt;head&gt;</code> that helps search engines understand the context of your content. It powers rich snippets in search results: star ratings, product prices, and event dates. The most common types are WebPage, Article, Organization, and FAQPage. Pages with structured data can earn up to 30 percent higher click-through rates because they stand out visually. The Best Answer Hub Meta Tag Generator produces a clean JSON-LD WebPage or Article snippet you can copy and paste.',
   },
   {
     q: 'What is a Twitter Card and how is it different from Open Graph?',
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'Do meta keywords still help SEO in 2026?',
-    a: 'No. Google officially stopped using the meta keywords tag as a ranking signal in 2009 and has publicly confirmed it ignores the tag entirely. Bing has stated it may treat pages with excessive or keyword-stuffed meta keywords tags as a potential spam signal. Despite this, many legacy websites, older CMS templates, and outdated tutorials still reference the tag. The Best Answer Hub Meta Tag Generator intentionally does not generate a meta keywords tag. There is no SEO benefit to including one, and adding it wastes time without improving rankings.',
+    a: 'No. Google officially stopped using the meta keywords tag as a ranking signal in 2009 and has publicly confirmed it ignores the tag entirely. Bing has stated it may treat pages with excessive or keyword-stuffed meta keywords tags as a potential spam signal. Despite this, many legacy websites, older CMS templates, and outdated tutorials still reference the tag. The Best Answer Hub Meta Tag Generator adds a meta keywords tag only if you fill in the optional Keywords field, for systems that still read it. There is no SEO benefit to including one.',
   },
 ];
 
@@ -465,6 +465,15 @@ const seo = {
         }
       }
 
+      // "en-GB" -> en_GB, "fr" -> fr_FR (the language's main region)
+      function ogLocale(lang) {
+        try {
+          const loc = new Intl.Locale(lang);
+          const region = loc.region || loc.maximize().region;
+          return region ? loc.language + '_' + region : '';
+        } catch (e) { return ''; }
+      }
+
       function generateMarkup() {
         const title = inputs.title.value.trim();
         const desc = inputs.desc.value.trim();
@@ -490,7 +499,7 @@ const seo = {
         const lines = [];
         lines.push('<meta charset="UTF-8">');
         lines.push('<meta name="viewport" content="width=device-width, initial-scale=1.0">');
-        if (lang) lines.push('<html lang="' + escapeHtml(lang) + '">');
+        if (lang) lines.push('<!-- Set this on your opening html tag: lang="' + escapeHtml(lang).replace(/--/g, '') + '" -->');
         if (title) lines.push('<title>' + escapeHtml(title) + '</title>');
         if (desc) lines.push('<meta name="description" content="' + escapeHtml(desc) + '">');
         if (keywords) lines.push('<meta name="keywords" content="' + escapeHtml(keywords) + '">');
@@ -509,7 +518,8 @@ const seo = {
         }
         if (site) lines.push('<meta property="og:site_name" content="' + escapeHtml(site) + '">');
         if (type) lines.push('<meta property="og:type" content="' + escapeHtml(type) + '">');
-        if (lang) lines.push('<meta property="og:locale" content="' + escapeHtml(lang.replace(/-.*$/, '')) + '_US">');
+        const locale = ogLocale(lang);
+        if (locale) lines.push('<meta property="og:locale" content="' + escapeHtml(locale) + '">');
         lines.push('');
         if (twitterCard) lines.push('<meta name="twitter:card" content="' + escapeHtml(twitterCard) + '">');
         if (title) lines.push('<meta name="twitter:title" content="' + escapeHtml(title) + '">');
@@ -520,7 +530,8 @@ const seo = {
           }
           lines.push('<meta name="twitter:image" content="' + escapeHtml(outputImage) + '">');
         }
-        if (author) lines.push('<meta name="twitter:creator" content="' + (author.startsWith('@') ? escapeHtml(author) : '@' + escapeHtml(author)) + '">');
+        // Only a valid X handle (letters, digits, underscore, max 15) can be a creator tag.
+        if (/^@?\w{1,15}$/.test(author)) lines.push('<meta name="twitter:creator" content="@' + author.replace(/^@/, '') + '">');
 
         outputs.html.textContent = lines.join('\n');
 
@@ -528,21 +539,33 @@ const seo = {
           '@context': 'https://schema.org',
           '@type': type === 'article' ? 'Article' : 'WebPage',
         };
-        if (title) jsonLd.name = title;
+        if (title) jsonLd[type === 'article' ? 'headline' : 'name'] = title;
         if (desc) jsonLd.description = desc;
         if (url) jsonLd.url = url;
         if (image) {
           jsonLd.image = outputImage;
         }
-        if (author) jsonLd.author = { '@type': 'Organization', name: author.replace(/^@/, '') };
+        if (author) jsonLd.author = { '@type': 'Person', name: author.replace(/^@/, '') };
         if (site) jsonLd.publisher = { '@type': 'Organization', name: site };
 
-        let jsonOutput = '<script type="application/ld+json">\n' + JSON.stringify(jsonLd, null, 2) + '\n<\/script>';
+        let jsonOutput = '<script type="application/ld+json">\n' + JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c') + '\n<\/script>';
         if (isBase64Image) {
           jsonOutput = '<!-- Replace the image URL below with your hosted image after uploading to your server or CDN -->\n' + jsonOutput;
         }
         outputs.json.textContent = jsonOutput;
       }
+
+      // Remote images are blocked by the site's security policy, so say so instead of a broken icon.
+      [[previews.fbImg, previews.fbPlaceholder], [previews.twImg, previews.twPlaceholder]].forEach(([img, note]) => {
+        const emptyText = note.textContent;
+        img.addEventListener('load', () => { note.textContent = emptyText; });
+        img.addEventListener('error', () => {
+          if (!getImage()) return;
+          img.classList.add('hidden');
+          note.textContent = 'Images from other sites cannot be previewed here. Upload the file to see it; your URL is still in the markup.';
+          note.classList.remove('hidden');
+        });
+      });
 
       function updateAll() {
         updateCounts();

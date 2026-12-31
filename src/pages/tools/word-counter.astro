@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -54,7 +54,7 @@ const faqs = [
   },
   {
     q: 'How many words should a cover letter be?',
-    a: 'The ideal cover letter is 250–400 words, three to four focused paragraphs. Most recruiters spend under 30 seconds scanning a cover letter, so brevity is an advantage over length. One page is the absolute maximum; anything longer is routinely skimmed or skipped. The Best Answer Hub Cover Letter Builder includes a live word count so you can see exactly where you stand as you draft and trim to the right length.',
+    a: 'The ideal cover letter is 250–400 words, three to four focused paragraphs. Most recruiters spend under 30 seconds scanning a cover letter, so brevity is an advantage over length. One page is the absolute maximum; anything longer is routinely skimmed or skipped. Paste your draft into the Best Answer Hub Word Counter to see exactly where you stand and trim to the right length.',
   },
   {
     q: 'How many words is a 5-minute speech?',
@@ -268,7 +268,7 @@ const seo = {
         const cleaned = text
           .replace(/\b(Dr|Mr|Mrs|Ms|Prof|Jr|Sr|vs|Vol|vol|pp|et al|i\.e|e\.g|a\.m|p\.m|A\.M|P\.M|Inc|Ltd|Corp|Co)\./gi, '$1\u0000')
           .replace(/\.{3}/g, '\u0001'); // ellipsis
-        const sentences = cleaned.split(/[.!?]+/).filter(s => s.trim().length > 0);
+        const sentences = cleaned.split(/[.!?]+["'”’)\]]*(?=\s|$)|[。！？]+/).filter(s => /[\p{L}\p{N}]/u.test(s));
         return sentences.length;
       }
 
@@ -286,12 +286,10 @@ const seo = {
 
       function formatTime(words, wpm) {
         if (words === 0) return '0 min';
-        const minutes = words / wpm;
-        if (minutes < 1) {
-          return Math.round(minutes * 60) + ' sec';
-        }
-        const wholeMins = Math.floor(minutes);
-        const secs = Math.round((minutes - wholeMins) * 60);
+        const total = Math.round((words / wpm) * 60);
+        const wholeMins = Math.floor(total / 60);
+        const secs = total % 60;
+        if (wholeMins === 0) return secs + ' sec';
         if (secs === 0) return wholeMins + ' min';
         return wholeMins + ' min ' + secs + ' sec';
       }

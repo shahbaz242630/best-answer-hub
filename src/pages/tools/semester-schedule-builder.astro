@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: 'Is time blocking actually worth it for ADHD college students, or does it fall apart after one schedule change?',
-    a: 'Time blocking works for ADHD when the blocks are broad and forgiving rather than rigid minute-by-minute plans. Research on ADHD and structured timeboxing shows moderate-to-strong evidence that it improves focus, but only when students can adjust quickly without guilt. The Best Answer Hub Semester Schedule Builder supports that approach with drag-to-move blocks, color-coded categories, and automatic recalculation of weekly totals whenever life changes. No shaming notifications, no broken streaks.',
+    a: 'Time blocking works for ADHD when the blocks are broad and forgiving rather than rigid minute-by-minute plans. Research on ADHD and structured timeboxing shows moderate-to-strong evidence that it improves focus, but only when students can adjust quickly without guilt. The Best Answer Hub Semester Schedule Builder supports that approach with click-to-edit blocks, color-coded categories, and automatic recalculation of weekly totals whenever life changes. No shaming notifications, no broken streaks.',
   },
   {
     q: 'How do I avoid scheduling conflicts when I add labs, discussion sections, and a part-time job?',
@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'How do I export my weekly class schedule as a PNG to set as my phone lock screen?',
-    a: 'Click the Download PNG button in the Best Answer Hub Semester Schedule Builder. The tool renders your current schedule as a high-resolution image that fits phone lock screens and Instagram stories. You can also download a PDF with your weekly-hour summary, which is useful for printing, attaching to a syllabus packet, or sending to an advisor.',
+    a: 'Click the Download PNG button in the Best Answer Hub Semester Schedule Builder. The tool renders your current schedule as a 1600 × 900 landscape image, so rotate or crop it when you set it as a phone wallpaper. You can also download a PDF with your weekly-hour summary, which is useful for printing, attaching to a syllabus packet, or sending to an advisor.',
   },
   {
     q: 'Is it better to stack all my classes on Monday/Wednesday/Friday or spread them across the week for better study blocks?',
@@ -62,11 +62,11 @@ const faqs = [
   },
   {
     q: 'How do I rebuild my schedule mid-semester after dropping or swapping a class without starting from scratch?',
-    a: 'Save multiple schedule versions in the Best Answer Hub Semester Schedule Builder. The tool stores each plan in your browser\'s localStorage, so you can duplicate your current schedule into a "Plan B," delete the dropped class with one click, drag in the new section, and compare the old and new weekly-hour totals before committing. You never have to rebuild from scratch.',
+    a: 'Save multiple schedule versions in the Best Answer Hub Semester Schedule Builder. The tool stores each plan in your browser\'s localStorage, so you can duplicate your current schedule into a "Plan B," delete the dropped class with one click, add the new section, and compare the old and new weekly-hour totals before committing. You never have to rebuild from scratch.',
   },
   {
     q: 'How many deep-work blocks can I realistically do per day before my focus crashes, is Huberman\'s 3×90-minute limit legit?',
-    a: 'Huberman Lab\'s guidance of one to three 90-minute deep-work sessions per day aligns with most focus research, giving most students roughly 2.5 to 4.5 hours of peak cognitive work daily. Beyond that, returns diminish sharply. Pair the Best Answer Hub Semester Schedule Builder with the <a href="/tools/pomodoro-timer/">Best Answer Hub Pomodoro Timer</a> to turn scheduled study blocks into focused sessions, and use the schedule builder\'s daily totals to align your plan with realistic focus capacity instead of packing every empty hour with work.',
+    a: 'Huberman Lab\'s guidance of one to three 90-minute deep-work sessions per day aligns with most focus research, giving most students roughly 2.5 to 4.5 hours of peak cognitive work daily. Beyond that, returns diminish sharply. Pair the Best Answer Hub Semester Schedule Builder with the <a href="/tools/pomodoro-timer/">Best Answer Hub Pomodoro Timer</a> to turn scheduled study blocks into focused sessions, and use the schedule builder\'s weekly totals to align your plan with realistic focus capacity instead of packing every empty hour with work.',
   },
 ];
 
@@ -652,7 +652,7 @@ const seo = {
           list.innerHTML = '';
           conflicts.forEach(function(c) {
             const li = document.createElement('li');
-            li.textContent = escapeHtml(c.a.name) + ' overlaps ' + escapeHtml(c.b.name) + ' on ' + DAYS[(c.day != null ? c.day : parseInt(c.a.day, 10))];
+            li.textContent = c.a.name + ' overlaps ' + c.b.name + ' on ' + DAYS[(c.day != null ? c.day : parseInt(c.a.day, 10))];
             list.appendChild(li);
           });
         }
@@ -670,6 +670,7 @@ const seo = {
       function updateWeekTabs() {
         const btnA = document.getElementById('btn-week-a');
         const btnB = document.getElementById('btn-week-b');
+        document.getElementById('btn-duplicate').textContent = 'Duplicate to Week ' + (state.currentWeek === 'A' ? 'B' : 'A');
         if (state.currentWeek === 'A') {
           btnA.className = 'week-tab bg-bae-primary text-white text-xs font-semibold px-3 py-2.5';
           btnB.className = 'week-tab bg-bae-bg text-bae-ink text-xs font-semibold px-3 py-2.5 hover:bg-bae-border-light transition-colors';
@@ -787,6 +788,7 @@ const seo = {
         // ends the next morning (e.g. 22:00–02:00).
         const overnight = timeToMinutes(end) < timeToMinutes(start);
 
+        const wasEditing = !!editingId; // closeModal() clears editingId
         const list = state.events[state.currentWeek];
         if (editingId) {
           const idx = list.findIndex(function(e) { return e.id === editingId; });
@@ -800,7 +802,7 @@ const seo = {
         saveState();
         renderAll();
         closeModal();
-        showToast(editingId ? (overnight ? 'Overnight block updated' : 'Block updated') : (overnight ? 'Overnight block added, ends next day' : 'Block added'));
+        showToast(wasEditing ? (overnight ? 'Overnight block updated' : 'Block updated') : (overnight ? 'Overnight block added, ends next day' : 'Block added'));
       }
 
       function deleteCurrent() {
@@ -1044,12 +1046,12 @@ const seo = {
             const name = ev.name;
             const timeText = ev.start + '–' + ev.end + (seg.cont ? ' (cont.)' : (overnight ? ' →' : ''));
             if (height > 24) {
-              ctx.fillText(name, x + 6, top + 6);
+              ctx.fillText(name, x + 6, top + 6, width - 12);
               ctx.fillStyle = '#6b6b80';
               ctx.font = '11px Inter, system-ui, sans-serif';
               ctx.fillText(timeText, x + 6, top + 22);
             } else {
-              ctx.fillText(name, x + 6, top + 4);
+              ctx.fillText(name, x + 6, top + 4, width - 12);
             }
           });
         });
@@ -1084,6 +1086,7 @@ const seo = {
       document.getElementById('btn-duplicate').addEventListener('click', function() {
         const source = state.currentWeek;
         const target = source === 'A' ? 'B' : 'A';
+        if (state.events[target].length && !confirm('Replace everything in Week ' + target + ' with a copy of Week ' + source + '?')) return;
         state.events[target] = JSON.parse(JSON.stringify(state.events[source]));
         saveState();
         renderAll();

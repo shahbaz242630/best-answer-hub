@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -18,7 +18,7 @@ const faqs = [
   },
   {
     q: 'How does the Broken Link Checker work?',
-    a: 'Enter a webpage URL and the Best Answer Hub Broken Link Checker fetches that page\'s HTML directly from the target server. It extracts every link found in the HTML, including navigation links, footer links, content links, and image source URLs if you enable that option. It then tests each link by sending a request to the destination server. For links on the same website, the tool reads the exact HTTP status code. For links on other websites, it uses a compatibility mode that detects whether the server responds without reading the specific status code, due to browser security restrictions. Results appear in a sortable table with color-coded status indicators.',
+    a: 'Enter a webpage URL and the Best Answer Hub Broken Link Checker fetches that page\'s HTML directly from the target server. It extracts every link found in the HTML, including navigation links, footer links, content links, and image source URLs if you enable that option. It then tests each link by sending a request to the destination server. For links on the same website, the tool reads the exact HTTP status code. For links on other websites, it uses a compatibility mode that detects whether the server responds without reading the specific status code, due to browser security restrictions. Results appear in a table you can filter, with color-coded status indicators.',
   },
   {
     q: 'What are broken links and why do they matter?',
@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'What is a soft 404 error and how does it differ from a regular 404?',
-    a: 'A soft 404 is a page that returns an HTTP 200 status code but displays error content or near-empty text instead of a real page. This happens when a CMS shows a "Page not found" message while still responding with a success code. A regular 404 tells Google definitively that the page does not exist, letting Googlebot remove it from the index quickly. A soft 404 sends mixed signals (the server reports success but the content is an error), causing Google to waste crawl budget re-checking pages that will never have real content. Google Search Console reports soft 404s separately under its Coverage report. The Best Answer Hub Broken Link Checker displays the HTTP status code for each link, helping you identify links that return 200 but may be pointing to soft-404 pages.',
+    a: 'A soft 404 is a page that returns an HTTP 200 status code but displays error content or near-empty text instead of a real page. This happens when a CMS shows a "Page not found" message while still responding with a success code. A regular 404 tells Google definitively that the page does not exist, letting Googlebot remove it from the index quickly. A soft 404 sends mixed signals (the server reports success but the content is an error), causing Google to waste crawl budget re-checking pages that will never have real content. Google Search Console reports soft 404s in its Page indexing report. The Best Answer Hub Broken Link Checker displays the HTTP status code for each link, helping you identify links that return 200 but may be pointing to soft-404 pages.',
   },
 ];
 
@@ -78,7 +78,7 @@ const steps = [
 
 const seo = {
   title: 'Free Broken Link Checker — Find Dead Links (2026)',
-  description: 'Scan any website for broken links. Check internal and external URLs with exact HTTP status codes, 404s, and redirects. Client-side, no signup.',
+  description: 'Scan any website for broken links. Exact status codes for internal links, best-effort checks for external ones, plus redirects. Client-side, no signup.',
   url: '/tools/broken-link-checker/',
   type: 'WebPage' as const,
   datePublished: today,
@@ -97,7 +97,7 @@ const seo = {
     badge="Free Tool · Scans Run from Your Browser"
     title="Broken Link Checker:"
     accentText="Find dead links on your website"
-    description="Scan pages on your own website for broken internal and external links. See exact HTTP status codes, 404 errors, redirects, and server failures. Due to browser security (CORS), most external sites cannot be scanned."
+    description="Scan pages on your own website for broken internal and external links. See status codes, 404 errors, redirects, and server failures for internal links. The site must allow cross-origin requests (CORS), so most sites you do not control cannot be scanned."
     backLink="/tools/"
     backLabel="← All Tools"
   />
@@ -109,7 +109,7 @@ const seo = {
       <div class="max-w-3xl mx-auto">
         <!-- Input -->
         <div class="bg-bae-card border border-bae-border rounded-bae p-5 md:p-6">
-          <label class="block text-sm font-medium text-bae-ink mb-2">Enter a webpage URL to scan <span class="text-bae-muted font-normal">(your own site works best)</span></label>
+          <label class="block text-sm font-medium text-bae-ink mb-2">Enter a webpage URL to scan <span class="text-bae-muted font-normal">(your own site, with CORS allowed)</span></label>
           <div class="flex gap-2 mb-3">
             <input type="url" id="scan-url" placeholder="example.com or https://example.com/page" class="flex-1 bg-bae-bg border border-bae-border rounded-bae-sm px-3.5 py-2.5 text-sm text-bae-ink focus:outline-none focus:ring-2 focus:ring-bae-primary/30 focus:border-bae-primary" />
             <button type="button" id="scan-btn" class="shrink-0 bg-bae-primary text-white font-semibold text-sm px-5 py-2.5 rounded-bae-sm hover:bg-bae-accent transition-colors">
@@ -125,7 +125,7 @@ const seo = {
             </label>
           </div>
           <div class="mt-2 p-2.5 bg-amber-50 border border-amber-200 rounded-bae-sm">
-            <p class="text-[11px] text-amber-700 leading-relaxed"><strong class="text-amber-800">Browser security limitation:</strong> This tool runs 100% in your browser with no server. Most websites block cross-origin requests (CORS), so scanning external sites like Google, GitHub, or Cloudflare-protected pages will fail. <strong class="text-amber-800">Scanning your own website works perfectly</strong>. Same-origin requests are not restricted.</p>
+            <p class="text-[11px] text-amber-700 leading-relaxed"><strong class="text-amber-800">Browser security limitation:</strong> This tool runs 100% in your browser with no server. Most websites block cross-origin requests (CORS), so scanning external sites like Google, GitHub, or Cloudflare-protected pages will fail. <strong class="text-amber-800">To scan your own website</strong>, its server must send an <code>Access-Control-Allow-Origin</code> header; you can add it for the scan and remove it afterwards.</p>
           </div>
         </div>
 
@@ -352,7 +352,7 @@ const seo = {
           doc = new DOMParser().parseFromString(html, 'text/html');
         } catch (e) {
           scanLoading.classList.add('hidden');
-          alert('Could not fetch the page. This usually happens because the target site blocks cross-origin requests (CORS).\n\nThis tool works best for scanning your own website. For external sites, try a server-side crawler like Screaming Frog.');
+          alert('Could not fetch the page. This usually happens because the target site blocks cross-origin requests (CORS).\n\nTo scan your own website, let its server send an Access-Control-Allow-Origin header. For other sites, try a server-side crawler like Screaming Frog.');
           return;
         }
 
@@ -436,6 +436,12 @@ const seo = {
       async function testLink(link) {
         const result = { ...link, status: 'unknown', statusCode: null, blocked: false, ok: false };
 
+        // An https page may not request http:// addresses, so these cannot be tested here.
+        if (/^http:/i.test(link.url) && link.url.indexOf(window.location.origin) !== 0) {
+          result.status = 'blocked'; result.statusCode = 'Not tested (http)'; result.blocked = true;
+          return result;
+        }
+
         if (link.internal) {
           // Same origin — try regular fetch for exact status
           try {
@@ -445,7 +451,7 @@ const seo = {
             result.ok = response.ok;
             if (response.status >= 500) result.status = 'error';
             else if (response.status >= 400) result.status = 'broken';
-            else if (response.status >= 300) result.status = 'redirect';
+            else if (response.redirected) { result.status = 'redirect'; result.statusCode = 'Redirect'; }
             else result.status = 'ok';
           } catch (e) {
             // Fallback to GET
@@ -456,11 +462,17 @@ const seo = {
               result.ok = response.ok;
               if (response.status >= 500) result.status = 'error';
               else if (response.status >= 400) result.status = 'broken';
-              else if (response.status >= 300) result.status = 'redirect';
+              else if (response.redirected) { result.status = 'redirect'; result.statusCode = 'Redirect'; }
               else result.status = 'ok';
             } catch (e2) {
-              result.status = 'broken';
-              result.statusCode = 'Failed';
+              // Unreadable is not the same as broken: see whether the server answers at all.
+              try {
+                await fetch(link.url, { method: 'GET', mode: 'no-cors', cache: 'no-store' });
+                result.status = 'ok'; result.statusCode = 'Likely OK'; result.blocked = true; result.ok = true;
+              } catch (e3) {
+                result.status = 'broken';
+                result.statusCode = 'Failed';
+              }
             }
           }
         } else {
@@ -562,7 +574,7 @@ const seo = {
           } else {
             textColor = 'text-bae-muted';
             dotColor = 'bg-bae-muted';
-            statusText = 'Unknown';
+            statusText = r.statusCode || 'Unknown';
           }
 
           statusSpan.className = 'inline-flex items-center gap-1 ' + textColor + ' font-medium text-xs';

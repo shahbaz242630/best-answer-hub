@@ -5,7 +5,7 @@ import ToolHero from '../../components/tools/ToolHero.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -30,11 +30,11 @@ const faqs = [
   },
   {
     q: 'What are Core Web Vitals?',
-    a: 'Core Web Vitals are three metrics Google uses to measure real-world user experience. Largest Contentful Paint (LCP) measures how long the main content takes to appear, should be under 2.5 seconds. Interaction to Next Paint (INP) measures how quickly the page responds to user interaction, should be under 200 milliseconds. Cumulative Layout Shift (CLS) measures visual stability, should be under 0.1. The Best Answer Hub Website Speed Test measures LCP indirectly through total load time and identifies CLS risks by detecting missing image dimensions and late-loading elements.',
+    a: 'Core Web Vitals are three metrics Google uses to measure real-world user experience. Largest Contentful Paint (LCP) measures how long the main content takes to appear, should be under 2.5 seconds. Interaction to Next Paint (INP) measures how quickly the page responds to user interaction, should be under 200 milliseconds. Cumulative Layout Shift (CLS) measures visual stability, should be under 0.1. The Best Answer Hub Website Speed Test measures server response and HTML download time, not Core Web Vitals. Use Google PageSpeed Insights for LCP, INP, and CLS.',
   },
   {
     q: 'Why can\'t the Website Speed Test test some websites?',
-    a: 'Some websites block cross-origin requests using CORS policies or security headers. This is a browser security feature, not a limitation specific to any one speed tool. When a site blocks external fetch requests, the Best Answer Hub Website Speed Test can still measure basic connectivity and timing using opaque requests, but it cannot read response headers or analyze the page HTML. For those sites, a manual audit checklist is shown so you can still identify speed issues. Major platforms like Cloudflare, Akamai, and Fastly typically allow speed test probes.',
+    a: 'Some websites block cross-origin requests using CORS policies or security headers. This is a browser security feature, not a limitation specific to any one speed tool. When a site blocks external fetch requests, the Best Answer Hub Website Speed Test can still measure basic connectivity and timing using opaque requests, but it cannot read response headers or analyze the page HTML. For those sites, a manual audit checklist is shown so you can still identify speed issues.',
   },
   {
     q: 'How can I improve my website speed?',
@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'What is the difference between mobile and desktop speed?',
-    a: 'Mobile devices typically load websites 2 to 3 times slower than desktops due to weaker processors, slower network connections, and higher latency on cellular networks. Google primarily uses mobile page speed for ranking since mobile-first indexing became the default in 2019. A site that scores A on desktop may score C or D on mobile. Always optimize for mobile first: use responsive images, lazy loading, minimal JavaScript, and AMP or lightweight frameworks when possible.',
+    a: 'Mobile devices typically load websites 2 to 3 times slower than desktops due to weaker processors, slower network connections, and higher latency on cellular networks. Google primarily uses mobile page speed for ranking since mobile-first indexing became the default in 2019. A site that scores A on desktop may score C or D on mobile. Always optimize for mobile first: use responsive images, lazy loading, minimal JavaScript, and lightweight frameworks when possible.',
   },
   {
     q: 'What is image compression and why does it matter for speed?',
@@ -58,7 +58,7 @@ const faqs = [
   },
   {
     q: 'Why does my WordPress site load slowly?',
-    a: 'The most common causes of slow WordPress sites are bloated page builder plugins like Elementor and Divi, excessive plugins (each adds HTTP requests and PHP processing), unoptimized images, cheap shared hosting with oversold servers, missing caching, and render-blocking JavaScript. The fastest WordPress setups use lightweight themes like GeneratePress or Kadence, a caching plugin like WP Rocket or LiteSpeed Cache, optimized images, and hosting on NVMe SSDs with PHP 8.2 or higher.',
+    a: 'The most common causes of slow WordPress sites are bloated page builder plugins like Elementor and Divi, excessive plugins (each adds HTTP requests and PHP processing), unoptimized images, cheap shared hosting with oversold servers, missing caching, and render-blocking JavaScript. The fastest WordPress setups use lightweight themes like GeneratePress or Kadence, a caching plugin like WP Rocket or LiteSpeed Cache, optimized images, and hosting on NVMe SSDs with PHP 8.4 or higher.',
   },
   {
     q: 'What is the best web hosting for speed in 2026?',
@@ -353,7 +353,7 @@ const seo = {
       function isInternalUrl(urlStr) {
         try {
           const u = new URL(urlStr);
-          const host = u.hostname.toLowerCase();
+          const host = u.hostname.toLowerCase().replace(/^\[|\]$/g, ''); // IPv6 hosts come in brackets
           if (host === 'localhost' || host === '0.0.0.0' || host === '::1') return true;
           // IPv4 private ranges
           if (/^127\./.test(host)) return true;
@@ -461,7 +461,8 @@ const seo = {
 
           // Read and parse HTML
           const html = await response.text();
-          results.htmlSize = html.length;
+          results.loadTime = Math.round(performance.now() - start); // the full HTML, not just a HEAD request
+          results.htmlSize = new Blob([html]).size;
 
           const parser = new DOMParser();
           const doc = parser.parseFromString(html, 'text/html');
@@ -544,6 +545,9 @@ const seo = {
             score -= 8;
             r.issues.push({ type: 'warning', icon: '⚠', text: 'Compression header present but unusual' });
           }
+        } else if (new URL(r.url).origin !== window.location.origin) {
+          r.headerHidden = true; // browsers never show this header for another site
+          r.issues.push({ type: 'warning', icon: '⚠', text: 'Compression could not be checked: browsers hide this header for other sites' });
         } else {
           score -= 10;
           r.issues.push({ type: 'warning', icon: '⚠', text: 'No compression detected' });
@@ -559,6 +563,8 @@ const seo = {
             score -= 5;
             r.issues.push({ type: 'warning', icon: '⚠', text: 'Caching headers are present but may be ineffective' });
           }
+        } else if (r.corsBlocked) {
+          r.issues.push({ type: 'warning', icon: '⚠', text: 'Caching headers could not be read' });
         } else {
           score -= 10;
           r.issues.push({ type: 'warning', icon: '⚠', text: 'No caching headers detected' });
@@ -635,10 +641,14 @@ const seo = {
         testResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
         // Header
+        const unreachable = r.grade === undefined;
+        if (unreachable) { r.grade = '–'; r.gradeTitle = 'This site could not be tested'; }
         gradeCircle.textContent = r.grade;
         gradeCircle.className = 'w-20 h-20 rounded-full flex items-center justify-center text-3xl font-extrabold text-white shrink-0 ' + getGradeColor(r.grade);
         resultTitle.textContent = r.gradeTitle;
         resultSubtitle.textContent = 'Score: ' + r.score + '/100' + (r.loadTime ? ' · Load: ' + r.loadTime + 'ms' : '') + (r.ttfb ? ' · TTFB: ' + r.ttfb + 'ms' : '');
+        if (unreachable) resultSubtitle.textContent = 'No score: the site did not respond to your browser';
+        else if (r.corsBlocked) resultSubtitle.textContent += ' · timing only';
         resultUrl.textContent = r.url;
 
         // Metrics
@@ -647,9 +657,9 @@ const seo = {
         document.getElementById('metric-size').textContent = r.htmlSize !== null ? formatBytes(r.htmlSize) : '—';
         document.getElementById('metric-https').textContent = r.https ? 'Yes' : 'No';
         document.getElementById('metric-https').className = 'text-lg font-bold ' + (r.https ? 'text-emerald-600' : 'text-red-500');
-        document.getElementById('metric-gzip').textContent = r.headers['content-encoding'] ? (r.headers['content-encoding'].includes('br') ? 'Brotli' : 'gzip') : 'No';
+        document.getElementById('metric-gzip').textContent = r.headers['content-encoding'] ? (r.headers['content-encoding'].includes('br') ? 'Brotli' : 'gzip') : r.headerHidden || r.corsBlocked ? 'Unknown' : 'No';
         document.getElementById('metric-gzip').className = 'text-lg font-bold ' + (r.headers['content-encoding'] ? 'text-emerald-600' : 'text-amber-600');
-        document.getElementById('metric-cache').textContent = r.headers['cache-control'] ? 'Yes' : 'No';
+        document.getElementById('metric-cache').textContent = r.headers['cache-control'] ? 'Yes' : r.corsBlocked ? 'Unknown' : 'No';
         document.getElementById('metric-cache').className = 'text-lg font-bold ' + (r.headers['cache-control'] ? 'text-emerald-600' : 'text-amber-600');
 
         // Resources
