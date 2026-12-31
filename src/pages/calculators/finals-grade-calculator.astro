@@ -610,7 +610,7 @@ const seo = {
         return bounds[base] !== undefined ? bounds[base] : 0;  // plus/minus off: base boundary
       }
 
-      function formatNum(n) {
+      function esc(s) { return String(s).replace(/[&<>"]/g, function(c) { return '&#' + c.charCodeAt(0) + ';'; }); }  function formatNum(n) {
         return (Math.round(n * 100) / 100).toFixed(2);
       }
 
@@ -994,10 +994,10 @@ const seo = {
               resMainValue.textContent = formatNum(result.minOverall) + '%';
               resMainLabel.textContent = 'Already secured (' + result.minLetter + ')';
               resSecured.classList.remove('hidden');
-              resSecured.innerHTML = '<strong>Your target is already locked in.</strong> Even a 0% on ' + result.unknown.name + ' leaves you at ' + formatNum(result.minOverall) + '% (' + result.minLetter + '), at or above your ' + formatNum(result.desired) + '% goal.';
+              resSecured.innerHTML = '<strong>Your target is already locked in.</strong> Even a 0% on ' + esc(result.unknown.name) + ' leaves you at ' + formatNum(result.minOverall) + '% (' + result.minLetter + '), at or above your ' + formatNum(result.desired) + '% goal.';
               resDetails.innerHTML =
                 '<div class="flex justify-between py-1 border-b border-bae-border"><span class="text-bae-muted">Target overall</span><span class="font-semibold text-bae-ink">' + formatNum(result.desired) + '% (' + desiredLabel + ')</span></div>' +
-                '<div class="flex justify-between py-1 border-b border-bae-border"><span class="text-bae-muted">Worst-case (0% on ' + result.unknown.name + ')</span><span class="font-semibold text-bae-ink">' + formatNum(result.minOverall) + '% (' + result.minLetter + ')</span></div>' +
+                '<div class="flex justify-between py-1 border-b border-bae-border"><span class="text-bae-muted">Worst-case (0% on ' + esc(result.unknown.name) + ')</span><span class="font-semibold text-bae-ink">' + formatNum(result.minOverall) + '% (' + result.minLetter + ')</span></div>' +
                 '<div class="flex justify-between py-1"><span class="text-bae-muted">Best-case (100%)</span><span class="font-semibold text-bae-ink">' + formatNum(result.maxOverall) + '% (' + percentToLetter(result.maxOverall, gradeMap) + ')</span></div>';
             } else if (result.possible) {
               resMainValue.textContent = formatNum(result.required) + '%';
@@ -1021,7 +1021,7 @@ const seo = {
             resMainLabel.textContent = 'Overall grade (' + result.letter + ')';
             let html = '';
             result.cats.forEach(function(c) {
-              html += '<div class="flex justify-between py-1 border-b border-bae-border"><span class="text-bae-muted">' + c.name + ' (' + c.weight + '%)</span><span class="font-semibold text-bae-ink">' + formatNum(c.score) + '%</span></div>';
+              html += '<div class="flex justify-between py-1 border-b border-bae-border"><span class="text-bae-muted">' + esc(c.name) + ' (' + c.weight + '%)</span><span class="font-semibold text-bae-ink">' + formatNum(c.score) + '%</span></div>';
             });
             html += '<div class="flex justify-between py-1"><span class="text-bae-muted">Total weight</span><span class="font-semibold text-bae-ink">' + formatNum(result.totalWeight) + '%</span></div>';
             resDetails.innerHTML = html;
@@ -1077,7 +1077,7 @@ const seo = {
               const c = colors[r.band] || 'text-bae-ink';
               const valTxt = r.band === 'secured' ? 'Secured' : (r.band === 'impossible' ? '>100%' : 'Need ' + formatNum(r.required) + '%');
               html += '<div class="flex items-center justify-between py-1.5 border-b border-bae-border">' +
-                '<span class="flex items-center gap-2"><span class="inline-flex w-5 h-5 items-center justify-center rounded-full bg-bae-bg text-[10px] font-bold text-bae-muted">' + (i + 1) + '</span><span class="text-bae-ink font-medium">' + r.name + '</span></span>' +
+                '<span class="flex items-center gap-2"><span class="inline-flex w-5 h-5 items-center justify-center rounded-full bg-bae-bg text-[10px] font-bold text-bae-muted">' + (i + 1) + '</span><span class="text-bae-ink font-medium">' + esc(r.name) + '</span></span>' +
                 '<span class="text-right"><span class="font-bold ' + c + '">' + valTxt + '</span><span class="block text-[10px] ' + c + '">' + (labels[r.band] || '') + '</span></span>' +
                 '</div>';
             });
@@ -1186,8 +1186,8 @@ const seo = {
             summaryHtml += '<p><strong>Overall grade:</strong> ' + formatNum(lastResult.overall) + '% (' + lastResult.letter + ')</p>';
           } else if (lastResult.required !== undefined) {
             summaryHtml += lastResult.lockedIn
-              ? '<p><strong>Target already secured on ' + lastResult.unknown.name + ':</strong> even a 0% keeps you at ' + formatNum(lastResult.minOverall) + '% (' + lastResult.minLetter + ')</p>'
-              : '<p><strong>Required on ' + lastResult.unknown.name + ':</strong> ' + formatNum(lastResult.required) + '% (' + lastResult.letter + ')</p>';
+              ? '<p><strong>Target already secured on ' + esc(lastResult.unknown.name) + ':</strong> even a 0% keeps you at ' + formatNum(lastResult.minOverall) + '% (' + lastResult.minLetter + ')</p>'
+              : '<p><strong>Required on ' + esc(lastResult.unknown.name) + ':</strong> ' + formatNum(lastResult.required) + '% (' + lastResult.letter + ')</p>';
           }
         } else if (lastResult.mode === 'gpa') {
           summaryHtml = '<p><strong>Mode:</strong> Semester GPA Planner</p>' +
@@ -1207,7 +1207,7 @@ const seo = {
         tbody.innerHTML = '';
         function addRow(item, val) {
           const tr = document.createElement('tr');
-          tr.innerHTML = '<td style="border:1px solid #e2e8f0;padding:6px;">' + item + '</td><td style="border:1px solid #e2e8f0;padding:6px;">' + val + '</td>';
+          tr.innerHTML = '<td style="border:1px solid #e2e8f0;padding:6px;">' + esc(item) + '</td><td style="border:1px solid #e2e8f0;padding:6px;">' + val + '</td>';
           tbody.appendChild(tr);
         }
         if (lastResult.mode === 'classic') {
