@@ -29,7 +29,9 @@
     // GitHub-style heading anchors, shared by the preview and the TOC button
     let usedSlugs = {};
     function headingSlug(text, used) {
-      const base = text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/<[^>]*>/g, '').trim().toLowerCase()
+      let plain = text.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+      for (let prev = null; prev !== plain;) { prev = plain; plain = plain.replace(/<[^>]*>/g, ''); }
+      const base = plain.trim().toLowerCase()
         .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
       const n = used['$' + base] || 0;
       used['$' + base] = n + 1;
