@@ -77,6 +77,12 @@ const sha1 = (buf) => crypto.createHash('sha1').update(buf).digest('hex');
 const normalizeHtml = (buf) =>
   buf.toString('utf8')
     .replace(/\/_astro\/[A-Za-z0-9._-]+\.(css|js)/g, '/_astro/asset.$1')
+    // Compiler output, not content: scoped-style ids, bundled scripts, scoped styles, entity spelling, spacing.
+    .replace(/<script type="module">[\s\S]*?<\/script>/g, '')
+    .replace(/<style>[\s\S]*?<\/style>/g, '')
+    .replace(/ data-astro-cid-[a-z0-9]+/g, '')
+    .replace(/&#38;/g, '&amp;').replace(/&#34;/g, '&quot;').replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ').replace(/> | </g, (m) => m.trim())
     .replace(/const chatTools = \[\{.*?\}\];/, 'const chatTools = [];');
 
 export const hashHtml = (buf) => sha1(normalizeHtml(buf));
