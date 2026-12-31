@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HowToSchema from '../../components/seo/HowToSchema.astro';
 
-const today = '2026-07-11T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -11,7 +11,7 @@ const faqs = [
   },
   {
     q: 'How much will $10,000 grow in 20 years if invested at 7% compound interest?',
-    a: 'At 7% compounded annually, $10,000 grows to roughly $38,697 in 20 years with no additional contributions. That is $28,697 in pure interest. If you also add $200 per month, the total reaches about $141,000. The same $10,000 at 10% grows to about $67,275. Small rate differences create massive gaps over decades because compound interest is exponential, not linear.',
+    a: 'At 7% compounded annually, $10,000 grows to roughly $38,697 in 20 years with no additional contributions. That is $28,697 in pure interest. If you also add $200 per month, the total reaches about $137,000. The same $10,000 at 10% grows to about $67,275. Small rate differences create massive gaps over decades because compound interest is exponential, not linear.',
   },
   {
     q: 'What is the difference between daily and monthly compounding?',
@@ -27,7 +27,7 @@ const faqs = [
   },
   {
     q: 'How much do I need to save each month to reach $1 million by age 65?',
-    a: 'It depends entirely on when you start. At 7% annual return, starting at age 25 requires roughly $380 per month. Starting at 35 requires about $820 per month. Starting at 45 requires about $2,050 per month. Starting at 55 requires about $6,200 per month. This is why starting early is the single most powerful lever in investing. Time does the heavy lifting when you give it decades.',
+    a: 'It depends entirely on when you start. At 7% annual return, starting at age 25 requires roughly $380 per month. Starting at 35 requires about $820 per month. Starting at 45 requires about $1,920 per month. Starting at 55 requires about $5,780 per month. This is why starting early is the single most powerful lever in investing. Time does the heavy lifting when you give it decades.',
   },
   {
     q: 'What interest rate should I use for S&P 500 stock market investments?',
@@ -47,11 +47,11 @@ const faqs = [
   },
   {
     q: 'Why does my credit card balance grow so fast with minimum payments?',
-    a: 'Credit cards use compound interest against you. A $5,000 balance at 22% APR with a 2% minimum payment takes over 30 years to pay off and costs roughly $18,000 in total interest. The minimum payment barely covers the interest in early months, so your principal shrinks painfully slowly. This is compound interest working in reverse. Paying off high-interest debt is mathematically equivalent to earning a guaranteed 22% return with zero risk.',
+    a: 'Credit cards use compound interest against you. A $5,000 balance at 22% APR with a 2% minimum payment and a $25 floor takes about 80 years to pay off and costs roughly $43,000 in total interest. The minimum payment barely covers the interest in early months, so your principal shrinks painfully slowly. This is compound interest working in reverse. Paying off high-interest debt is mathematically equivalent to earning a guaranteed 22% return with zero risk.',
   },
   {
     q: 'How much will investment fees cost me over 30 years?',
-    a: 'Fees are compound interest working against you in stealth mode. A 1% annual fee on a $500-per-month portfolio at 7% return costs roughly $162,000 over 30 years. A 0.5% fee costs about $87,000. The difference between a 1% fee and a 0.1% index fund fee is about $135,000 in lost growth. This is why low-cost index funds and fee-only advisors are core principles of long-term wealth building.',
+    a: 'Fees are compound interest working against you in stealth mode. A 1% annual fee on a $500-per-month portfolio at 7% return costs roughly $108,000 over 30 years. A 0.5% fee costs about $57,000. The difference between a 1% fee and a 0.1% index fund fee is about $96,000 in lost growth. This is why low-cost index funds and fee-only advisors are core principles of long-term wealth building.',
   },
   {
     q: 'What is the real inflation-adjusted value of my investment after 20 years?',
@@ -348,8 +348,8 @@ const seo = {
         <div class="bg-bae-card border border-bae-border rounded-bae p-5">
           <div class="text-xs font-semibold text-bae-muted uppercase tracking-wider mb-2">Credit card at 22% APR, $5,000, minimum payments</div>
           <div class="text-xl font-bold text-bae-ink mb-1">Compound interest against you</div>
-          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">≈ $18,000 total</div>
-          <p class="text-sm text-bae-muted leading-relaxed">Takes over 30 years to pay off. The bank earns $13,000 in interest on your $5,000 balance. This is why high-interest debt must be crushed first.</p>
+          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">≈ $48,000 total</div>
+          <p class="text-sm text-bae-muted leading-relaxed">At a 2% minimum with a $25 floor, payoff takes about 80 years. The bank earns roughly $43,000 in interest on your $5,000 balance. This is why high-interest debt must be crushed first.</p>
         </div>
       </div>
       <p class="text-xs text-bae-muted mt-4">Scenarios are modeled estimates based on standard compound interest formulas as of May 2026. Actual returns vary by investment, fees, and market conditions.</p>
@@ -717,9 +717,9 @@ const seo = {
         try {
           const url = new URL(window.location.href);
           url.search = '';
-          if (P !== 0) url.searchParams.set('p', P);
-          if (contrib !== 0) url.searchParams.set('c', contrib);
-          if (rate !== 0) url.searchParams.set('r', rate);
+          url.searchParams.set('p', P);
+          url.searchParams.set('c', contrib);
+          url.searchParams.set('r', rate);
           if (years !== 0) url.searchParams.set('y', years);
           if (freq !== 12) url.searchParams.set('f', freq);
           window.history.replaceState({}, '', url);
@@ -745,7 +745,7 @@ const seo = {
       function syncInputAndSlider(input, slider, display, prefix, suffix) {
         input.addEventListener('input', () => {
           slider.value = input.value;
-          if (display) display.textContent = (prefix || '') + parseFloat(input.value).toLocaleString() + (suffix || '');
+          if (display) display.textContent = (prefix || '') + (parseFloat(input.value) || 0).toLocaleString() + (suffix || '');
           calculate();
         });
         slider.addEventListener('input', () => {
@@ -768,7 +768,7 @@ const seo = {
 
       function syncCompareRate() {
         compareRateSlider.value = compareRateInput.value;
-        compareRateDisplay.textContent = parseFloat(compareRateInput.value).toFixed(2) + '%';
+        compareRateDisplay.textContent = (parseFloat(compareRateInput.value) || 0).toFixed(2) + '%';
         calculate();
       }
       compareRateInput.addEventListener('input', syncCompareRate);
@@ -791,13 +791,13 @@ const seo = {
         $('compare-alt').textContent = formatMoney(balance);
         const diff = balance - currentTotal;
         const diffEl = $('compare-diff');
-        diffEl.textContent = (diff >= 0 ? '+' : '') + formatMoney(Math.abs(diff));
+        diffEl.textContent = (diff >= 0 ? '+' : '-') + formatMoney(Math.abs(diff));
         diffEl.className = 'text-sm font-bold ' + (diff >= 0 ? 'text-emerald-600' : 'text-red-500');
 
         // Update print report comparison
         $('print-compare-rate').textContent = compareRate.toFixed(2) + '%';
         $('print-compare-total').textContent = formatMoney(balance);
-        $('print-compare-diff').textContent = (diff >= 0 ? '+' : '') + formatMoney(Math.abs(diff));
+        $('print-compare-diff').textContent = (diff >= 0 ? '+' : '-') + formatMoney(Math.abs(diff));
         const printCompareSection = $('print-comparison-section');
         if (printCompareSection) {
           printCompareSection.style.display = (P === 0 && monthlyContrib === 0) ? 'none' : 'block';

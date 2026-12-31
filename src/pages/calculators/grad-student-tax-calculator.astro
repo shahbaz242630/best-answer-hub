@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HowToSchema from '../../components/seo/HowToSchema.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -31,7 +31,7 @@ const faqs = [
   },
   {
     q: 'Do I really have to pay quarterly estimated taxes on my NSF fellowship, or can I just pay everything in April?',
-    a: 'If you expect to owe $1,000 or more in federal tax and had no withholding, the IRS requires quarterly estimated payments. Waiting until April triggers an underpayment penalty of roughly 8% annualized on the shortfall. The Best Answer Hub Grad Student Tax Calculator detects non-W-2 fellowship income and auto-computes your quarterly amount using the safe-harbor rule. It displays the four due dates (April 15, June 16, September 15, and January 15) so you can set calendar reminders.',
+    a: 'If you expect to owe $1,000 or more in federal tax and had no withholding, the IRS requires quarterly estimated payments. Waiting until April triggers an underpayment penalty of roughly 8% annualized on the shortfall. The Best Answer Hub Grad Student Tax Calculator detects non-W-2 fellowship income and splits the unpaid balance into four equal payments. It displays the four due dates (April 15, June 15, September 15, and January 15) so you can set calendar reminders.',
   },
   {
     q: 'My 1098-T shows $45,000 in Box 5 and $35,000 in Box 1. Is the entire $10,000 gap taxable?',
@@ -43,7 +43,7 @@ const faqs = [
   },
   {
     q: 'I switched from a W-2 TA position to a fellowship mid-year. How do I avoid an underpayment penalty when my spring had withholding but my fall did not?',
-    a: 'A mid-year funding switch creates a withholding cliff. The Best Answer Hub Grad Student Tax Calculator lets you enter your W-2 wages and withholding separately from your fellowship income. It then checks the IRS safe-harbor rules (paying 90% of current-year tax or 100% of prior-year tax) and warns you if your spring withholding is no longer enough to cover the full year. If a gap exists, it shows the quarterly payment needed to stay penalty-free.',
+    a: 'A mid-year funding switch creates a withholding cliff. The Best Answer Hub Grad Student Tax Calculator lets you enter the fellowship as your stipend, the W-2 wages under Other Taxable Income, and the tax already withheld, then splits any unpaid balance into four payments. The IRS safe harbor is paying 90% of current-year tax or 100% of prior-year tax through withholding and estimates.',
   },
   {
     q: 'My university pays my health insurance premium. Is that a tax-free benefit or hidden taxable income?',
@@ -55,7 +55,7 @@ const faqs = [
   },
   {
     q: 'Can I contribute to a Roth IRA with my fellowship stipend, or does the IRS not count it as earned income?',
-    a: 'Fellowship stipends that are taxable (whether reported on a W-2, 1098-T, or as other income) do count as compensation for IRA purposes. Tax-free scholarship portions do not. The Best Answer Hub Grad Student Tax Calculator displays your total taxable compensation, which is the number you use to determine Roth IRA eligibility. For a $30,000 taxable stipend, you could contribute up to $7,000 in 2026 if you are under 50.',
+    a: 'Fellowship stipends that are taxable (whether reported on a W-2, 1098-T, or as other income) do count as compensation for IRA purposes. Tax-free scholarship portions do not. The Best Answer Hub Grad Student Tax Calculator displays your total taxable compensation, which is the number you use to determine Roth IRA eligibility. For a $30,000 taxable stipend, you could contribute up to $7,500 in 2026 if you are under 50.',
   },
   {
     q: 'If I deliberately make part of my tax-free scholarship taxable, can I unlock the American Opportunity Tax Credit?',
@@ -63,7 +63,7 @@ const faqs = [
   },
   {
     q: 'What happens if I miss the June or September quarterly tax deadline as a grad student on fellowship?',
-    a: 'The IRS charges an underpayment penalty roughly equal to the federal short-term interest rate plus 3 percentage points, about 8% annualized on the missed amount. The penalty is calculated from each due date until the tax is paid. The Best Answer Hub Grad Student Tax Calculator shows your estimated quarterly amounts upfront (April 15, June 16, September 15, and January 15) so you can set reminders and avoid penalties entirely.',
+    a: 'The IRS charges an underpayment penalty roughly equal to the federal short-term interest rate plus 3 percentage points, about 8% annualized on the missed amount. The penalty is calculated from each due date until the tax is paid. The Best Answer Hub Grad Student Tax Calculator shows your estimated quarterly amounts upfront (April 15, June 15, September 15, and January 15) so you can set reminders and avoid penalties entirely.',
   },
 ];
 
@@ -257,7 +257,7 @@ const seo = {
               <div>
                 <label class="text-sm font-semibold text-bae-ink block mb-2">Federal Tax Already Withheld ($)</label>
                 <input type="number" id="withheld" min="0" value="0" class="w-full text-sm border border-bae-border rounded-bae-sm px-3 py-2 bg-white focus:outline-none focus:border-bae-primary" />
-                <p class="text-xs text-bae-muted mt-1.5">Total federal tax withheld from paychecks or quarterly estimates already paid.</p>
+                <p class="text-xs text-bae-muted mt-1.5">All tax already withheld or paid: federal, plus any Social Security, Medicare, and state tax, because the total includes them.</p>
               </div>
               <div>
                 <label class="text-sm font-semibold text-bae-ink block mb-2">Education Credit</label>
@@ -366,7 +366,7 @@ const seo = {
             <div class="border-t border-white/10 pt-4 hidden" id="res-quarterly-panel">
               <div class="text-[11px] font-medium text-white/50 uppercase tracking-wider mb-1">Quarterly Estimate</div>
               <div class="text-lg font-bold font-serif" id="res-quarterly">$0</div>
-              <p class="text-xs text-white/50 mt-1">Due dates: Apr 15, Jun 16, Sep 15, Jan 15</p>
+              <p class="text-xs text-white/50 mt-1">Due dates: Apr 15, Jun 15, Sep 15, Jan 15</p>
             </div>
 
             <!-- Alerts -->
@@ -482,13 +482,13 @@ const seo = {
         <div class="bg-bae-card border border-bae-border rounded-bae p-5">
           <div class="text-xs font-semibold text-bae-muted uppercase tracking-wider mb-2">22-year-old dependent, $30K fellowship, parents at 24%</div>
           <div class="text-xl font-bold text-bae-ink mb-1">Kiddie Tax risk: direct-entry PhD</div>
-          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">≈ $4,900 potential tax</div>
-          <p class="text-sm text-bae-muted leading-relaxed">Regular federal tax on $30,000 would be about $1,420 after the standard deduction. But the Kiddie Tax pushes the portion above $2,700 to the parents' 24% bracket. The Best Answer Hub Grad Student Tax Calculator flags this risk and shows the potential difference, roughly $3,500 extra.</p>
+          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">≈ $3,340 potential tax</div>
+          <p class="text-sm text-bae-muted leading-relaxed">Regular federal tax on $30,000 would be about $1,420 after the standard deduction. But the Kiddie Tax can apply the parents' 24% rate to all $13,900 of taxable income. The Best Answer Hub Grad Student Tax Calculator flags this risk and shows the potential difference, roughly $1,900 extra.</p>
         </div>
         <div class="bg-bae-card border border-bae-border rounded-bae p-5">
           <div class="text-xs font-semibold text-bae-muted uppercase tracking-wider mb-2">1098-T, $40K Box 5, $36K Box 1, $2K health stipend</div>
           <div class="text-xl font-bold text-bae-ink mb-1">Scholarship with taxable excess</div>
-          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">≈ $640 total tax</div>
+          <div class="text-2xl font-bold text-bae-primary font-serif mb-2">≈ $0 federal tax</div>
           <p class="text-sm text-bae-muted leading-relaxed">Taxable scholarship is $4,000 ($40K Box 5 minus $36K Box 1) plus $2,000 health insurance stipend = $6,000. After the $16,100 standard deduction, taxable income is $0. The health stipend is fully offset. Zero federal tax. No quarterly payments needed.</p>
         </div>
       </div>
@@ -603,7 +603,7 @@ const seo = {
           { rate: 0.10, limit: 17700 },
           { rate: 0.12, limit: 67450 },
           { rate: 0.22, limit: 105700 },
-          { rate: 0.24, limit: 201775 },
+          { rate: 0.24, limit: 201750 },
           { rate: 0.32, limit: 256200 },
           { rate: 0.35, limit: 640600 },
           { rate: 0.37, limit: Infinity },
@@ -727,9 +727,9 @@ const seo = {
         let kiddieTaxMessage = '';
         if (age < 24 && isDependent && incomeType !== 'w2' && taxableFellowship > 2700) {
           kiddieTaxRisk = true;
-          const exposedAmount = taxableFellowship - 2700;
-          const regularTaxOnExposed = calculateUSTax(Math.max(0, taxableFellowship - 1350), 'single').tax;
-          const parentTaxOnExposed = (1350 * 0.10) + (exposedAmount * (parentRate / 100));
+          const exposedAmount = Math.min(taxableFellowship - 2700, taxableIncome); // Form 8615 line 5
+          const regularTaxOnExposed = federalTax;
+          const parentTaxOnExposed = calculateUSTax(taxableIncome - exposedAmount, filingStatus).tax + (exposedAmount * (parentRate / 100));
           const potentialIncrease = Math.max(0, parentTaxOnExposed - regularTaxOnExposed);
           kiddieTaxMessage = `Kiddie Tax risk: As a dependent under 24, your fellowship above $2,700 may be taxed at your parent's ${parentRate}% rate instead of your graduated rate.`;
           if (potentialIncrease > 0) {
@@ -1166,7 +1166,7 @@ const seo = {
         $(id)?.addEventListener('input', calculate);
       });
 
-      $('incomeType').addEventListener('change', updateIncomeTypeUI);
+      $('age').addEventListener('input', updateKiddiePanel); $('incomeType').addEventListener('change', updateIncomeTypeUI);
       $('filingStatus').addEventListener('change', () => {
         const status = $('filingStatus').value;
         $('stdDeduction').value = STD_DEDUCTION_DEFAULTS[status];

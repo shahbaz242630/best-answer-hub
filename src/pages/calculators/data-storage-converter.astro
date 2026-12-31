@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HowToSchema from '../../components/seo/HowToSchema.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: 'What is the difference between GB and GiB?',
-    a: 'GB stands for gigabyte and uses decimal counting where 1 GB equals 1,000,000,000 bytes. GiB stands for gibibyte and uses binary counting where 1 GiB equals 1,073,741,824 bytes. The difference is about 7.4%. Hard drive manufacturers advertise in GB because the numbers are larger. Windows and macOS report storage in GiB but label it as GB, which causes confusion. The IEC introduced GiB in 1998 to fix this ambiguity.',
+    a: 'GB stands for gigabyte and uses decimal counting where 1 GB equals 1,000,000,000 bytes. GiB stands for gibibyte and uses binary counting where 1 GiB equals 1,073,741,824 bytes. The difference is about 7.4%. Hard drive manufacturers advertise in GB because the numbers are larger. Windows reports storage in GiB but labels it as GB, which causes confusion. The IEC introduced GiB in 1998 to fix this ambiguity.',
   },
   {
     q: 'How many MB are in a GB exactly?',
@@ -381,7 +381,7 @@ const seo = {
         if (abs < 1e-9) return num.toExponential(4);
         if (abs >= 1000000) return num.toLocaleString(undefined, { maximumFractionDigits: 2 });
         if (abs >= 1) return num.toLocaleString(undefined, { maximumFractionDigits: 4 });
-        return num.toLocaleString(undefined, { maximumFractionDigits: 6 });
+        return num.toLocaleString(undefined, { maximumSignificantDigits: 6 });
       }
 
       function populateStorageSelects() {
@@ -513,7 +513,7 @@ const seo = {
         work += '<p class="text-bae-muted">1 ' + toUnit + ' = ' + toFactor.toLocaleString() + ' bytes</p>';
         work += '<p class="text-bae-ink font-medium">' + value + ' &times; ' + fromFactor.toLocaleString() + ' &divide; ' + toFactor.toLocaleString() + ' = ' + formatNumber(result) + ' ' + toUnit + '</p>';
         if ((fromUnit === 'TB' || fromUnit === 'GB' || fromUnit === 'PB') && (toUnit === 'GiB' || toUnit === 'TiB' || toUnit === 'PiB')) {
-          work += '<p class="text-xs text-bae-primary mt-2">Manufacturers advertise in decimal ' + fromUnit + '. Windows reports in binary ' + toUnit + ' but labels it as ' + fromUnit.replace('i', '') + '.</p>';
+          work += '<p class="text-xs text-bae-primary mt-2">Manufacturers advertise in decimal ' + fromUnit + '. Windows reports in binary ' + toUnit + ' but labels it as ' + toUnit.replace('i', '') + '.</p>';
         }
         $('show-work-content').innerHTML = work;
         updateURL();

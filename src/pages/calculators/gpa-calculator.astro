@@ -4,7 +4,7 @@ import ToolFAQ from '../../components/tools/ToolFAQ.astro';
 import ToolHowItWorks from '../../components/tools/ToolHowItWorks.astro';
 import ToolRelatedCTA from '../../components/tools/ToolRelatedCTA.astro';
 
-const today = '2026-06-13T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     q: 'How is a weighted GPA different from an unweighted GPA, and why can my weighted GPA go above 4.0?',
-    a: 'An unweighted GPA caps all grades at 4.0 regardless of course difficulty. A weighted GPA adds bonus points for honors, AP, IB, or advanced courses, allowing the maximum to reach 5.0 or even 6.0 at some schools. For example, an A in a regular class might equal 4.0, while an A in an AP class could equal 5.0. Colleges typically see both figures on your transcript but often recalculate using their own formula. The Best Answer Hub GPA Calculator lets you toggle between weighted and unweighted views to see both numbers side by side.',
+    a: 'An unweighted GPA caps all grades at 4.0 regardless of course difficulty. A weighted GPA adds bonus points for honors, AP, IB, or advanced courses, allowing the maximum to reach 5.0 or even 6.0 at some schools. For example, an A in a regular class might equal 4.0, while an A in an AP class could equal 5.0. Colleges typically see both figures on your transcript but often recalculate using their own formula. The Best Answer Hub GPA Calculator lets you switch between the 4.0 and 5.0 weighted scales to compare the two numbers.',
   },
   {
     q: 'How do I calculate my cumulative GPA across multiple semesters without just averaging them?',
@@ -660,7 +660,7 @@ const steps = [
           $('result-semester-gpa').title = '';
         }
         $('result-cumulative-gpa').textContent = (prevCredits > 0 && cumulativeGPA > 0) ? cumulativeGPA.toFixed(2) : '—';
-        $('result-total-credits').textContent = Math.round(totalCredits + passCredits);
+        $('result-total-credits').textContent = +(totalCredits + passCredits).toFixed(2);
         $('result-quality-points').textContent = totalQualityPoints.toFixed(2);
         $('scale-max').textContent = scale.max.toFixed(1);
 
@@ -709,7 +709,7 @@ const steps = [
         // PDF report
         $('report-semester-gpa').textContent = semesterGPA.toFixed(2);
         $('report-cumulative-gpa').textContent = (prevCredits > 0 && cumulativeGPA > 0) ? cumulativeGPA.toFixed(2) : '—';
-        $('report-total-credits').textContent = Math.round(totalCredits + passCredits);
+        $('report-total-credits').textContent = +(totalCredits + passCredits).toFixed(2);
 
         const reportDetails = $('report-details');
         reportDetails.innerHTML = '';
@@ -775,10 +775,10 @@ const steps = [
           if (oldValue) {
             // Try to preserve the closest grade value
             if (scale.inputType === 'select') {
-              const match = scale.grades.find(g => g.value == oldValue);
+              const oldOpts = row.gradeInput.options; const usToUs = oldOpts && oldOpts[0].text[0] === 'A' && scale.grades[0].label[0] === 'A'; const match = usToUs && scale.grades.find(g => g.label === oldOpts[row.gradeInput.selectedIndex].text.split(' (')[0]);
               if (match) newInput.value = match.value;
             } else {
-              newInput.value = oldValue;
+              newInput.value = newInput.defaultValue || newInput.value; // numeric scales start from their own example grade
             }
           }
           td.appendChild(newInput);
@@ -822,7 +822,7 @@ const steps = [
         try {
           const url = new URL(window.location.href);
           const scale = url.searchParams.get('scale');
-          if (scale && GRADE_SCALES[scale]) {
+          if (scale && GRADE_SCALES[scale]) { $('scale-info').textContent = GRADE_SCALES[scale].info;
             $('scale').value = scale;
           }
 

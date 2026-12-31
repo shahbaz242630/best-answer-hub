@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HowToSchema from '../../components/seo/HowToSchema.astro';
 
-const today = '2026-06-30T00:00:00+00:00';
+const today = '2026-12-31T00:00:00+00:00';
 
 const faqs = [
   {
@@ -39,11 +39,11 @@ const faqs = [
   },
   {
     q: 'I am a nurse getting $45 an hour on night shift with a 15% differential, how does that convert to a yearly salary if I work three 12-hour shifts?',
-    a: 'Your blended base rate with the 15% night differential is $51.75 an hour. Three 12-hour shifts equal 36 hours per week. At 52 weeks, that is $96,876 per year before overtime. If you pick up one extra 12-hour shift every two weeks, add roughly $14,500 annually at time-and-a-half. Many nurses in this schedule clear $105,000 to $115,000 depending on shift differentials, weekend premiums, and occasional overtime. Enter your exact blend in the calculator to see your annualized number.',
+    a: 'Your blended base rate with the 15% night differential is $51.75 an hour. Three 12-hour shifts equal 36 hours per week. At 52 weeks, that is $96,876 per year before overtime. If you pick up one extra 12-hour shift every two weeks, add roughly $24,200 annually at time-and-a-half, for a total of about $121,100 before weekend premiums. Enter your exact blend in the calculator to see your annualized number.',
   },
   {
     q: 'A European offer pays €72,000 with 30 days PTO and 35-hour weeks. A US offer pays $105,000 with 10 days PTO and 40-hour weeks. Which is actually better per hour worked?',
-    a: 'The European role works roughly 1,645 hours per year after PTO, while the US role works about 2,000 hours. The European hourly equivalent is about €43.80 per hour, and the US hourly is about $52.50 per hour. However, the European position includes universal healthcare, stronger job protections, and pension contributions that can offset $10,000 to $20,000 in US out-of-pocket costs. On a pure hourly basis, the US offer pays more per hour worked, but on a total-compensation-per-hour-worked basis, the gap narrows significantly. Use the Best Answer Hub Salary Converter to plug in your actual benefits values.',
+    a: 'The European role works roughly 1,610 hours per year after PTO, while the US role works about 2,000 hours. The European hourly equivalent is about €44.70 per hour, and the US hourly is about $52.50 per hour. However, the European position includes universal healthcare, stronger job protections, and pension contributions that can offset $10,000 to $20,000 in US out-of-pocket costs. On a pure hourly basis, the US offer pays more per hour worked, but on a total-compensation-per-hour-worked basis, the gap narrows significantly. Use the Best Answer Hub Salary Converter to plug in your actual benefits values.',
   },
   {
     q: 'I work 4 ten-hour days for $36 an hour, what would a standard 5-day salary look like for the same yearly pay?',
@@ -516,10 +516,10 @@ const seo = {
         const employerFica = totalAnnual * 0.0765;
         const healthEstimate = 6000;
         const benefitsValue = employerFica + healthEstimate;
-        const seTax = totalAnnual * 0.9235 * 0.153;
+        const seTax = Math.min(totalAnnual * 0.9235, 184500) * 0.124 + totalAnnual * 0.9235 * 0.029; // 2026 Social Security wage base
 
         // Update displays
-        $('display-hoursPerWeek').textContent = hoursPerWeek;
+        $('display-hoursPerWeek').textContent = hoursPerWeek; $('schedule-hint').textContent = 'Based on ' + hoursPerWeek + ' hours/week \u00d7 ' + weeksPerYear + ' weeks/year';
         $('display-weeksPerYear').textContent = weeksPerYear;
         $('display-totalHours').textContent = actualHours.toLocaleString();
         $('display-standardHours').textContent = standardHours.toLocaleString();
@@ -823,11 +823,11 @@ const seo = {
       otMultiplierSelect.addEventListener('change', calculate);
 
       document.querySelectorAll('.tab-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() { setInputMode(btn.dataset.mode); });
+        btn.addEventListener('click', function() { setInputMode(btn.dataset.mode); calculate(); });
       });
 
       document.querySelectorAll('.type-btn').forEach(function(btn) {
-        btn.addEventListener('click', function() { setEmploymentType(btn.dataset.type); });
+        btn.addEventListener('click', function() { setEmploymentType(btn.dataset.type); calculate(); });
       });
 
       document.querySelectorAll('.week-preset').forEach(function(btn) {
