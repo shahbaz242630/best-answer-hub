@@ -76,13 +76,13 @@ jobs:
       - name: AI pricing calculator test
         run: npm run test:pricing
 
-      # REPORT-ONLY for now: 26 pre-existing advisories (2026-10-21), mostly build-time
-      # tooling; the rest need the Astro 5->7 / Tailwind 3->4 majors. New high-severity
-      # dependencies are still blocked on PRs by the dependency-review job.
-      # Flip to blocking (drop continue-on-error) once the backlog is cleared.
-      - name: Dependency audit (production, high+, report-only)
-        continue-on-error: true
-        run: npm audit --omit=dev --audit-level=high
+      # BLOCKING since 2026-12-31 (backlog cleared to 0 by the Astro 7 upgrade).
+      # Covers build tools too. High/critical stops merges and deploys; the weekly run
+      # also fails on low/moderate, so those get noticed without holding up a release.
+      - name: Dependency audit (blocking)
+        env:
+          AUDIT_LEVEL: ${{ github.event_name == 'schedule' && 'low' || 'high' }}
+        run: npm audit --audit-level="$AUDIT_LEVEL"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -132,7 +132,9 @@ jobs:
     steps:
       - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
-          fail-on-severity: high
+          # A PR may not add a package with any known vulnerability, build tools included.
+          fail-on-severity: low
+          fail-on-scopes: runtime, development, unknown
 
   deploy:
     name: Deploy to production
